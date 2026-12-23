@@ -2,7 +2,7 @@
 const IS_TAURI = !!(window.whatsnexusAPI && window.whatsnexusAPI.isTauri);
 if (typeof window.electronAPI === 'undefined') {
   window.electronAPI = {
-    appInfo: { version: '2.5.0', appVersion: '2.5.0', platform: 'linux', arch: 'x64', electronVersion: 'Tauri v2', chromeVersion: 'Native WebView' },
+    appInfo: { version: '3.0.0', appVersion: '3.0.0', platform: 'linux', arch: 'x64', electronVersion: 'Tauri v2', chromeVersion: 'Native WebView' },
     webviewPreloadPath: '',
     updateTrayBadge: () => {},
     updateTraySettings: () => {},

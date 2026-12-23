@@ -4385,7 +4385,7 @@ dependencies = [
 
 [[package]]
 name = "whatsnexus"
-version = "2.5.0"
+version = "3.0.0"
 dependencies = [
  "reqwest 0.12.28",
  "serde",

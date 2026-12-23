@@ -566,7 +566,7 @@ pub fn load_themes(app: AppHandle, state: State<'_, AppState>) -> Vec<Value> {
 #[tauri::command]
 pub async fn check_for_updates(app: AppHandle) -> Value {
     let current = app.package_info().version.to_string();
-    let api_url = "https://api.github.com/repos/Sentinel-Mexico/WhatsNexus-Dekstop/releases/latest";
+    let api_url = "https://api.github.com/repos/Sentinel-Mexico/whatsnexus-dekstop-app/releases/latest";
 
     let client = match reqwest::Client::builder()
         .timeout(Duration::from_secs(10))
@@ -591,7 +591,7 @@ pub async fn check_for_updates(app: AppHandle) -> Value {
                 let html_url = data
                     .get("html_url")
                     .and_then(|v| v.as_str())
-                    .unwrap_or("https://github.com/Sentinel-Mexico/WhatsNexus-Dekstop/releases")
+                    .unwrap_or("https://github.com/Sentinel-Mexico/whatsnexus-dekstop-app/releases")
                     .to_string();
 
                 let available = !tag.is_empty() && tag != current;

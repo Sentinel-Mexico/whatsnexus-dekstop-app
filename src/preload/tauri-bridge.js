@@ -31,8 +31,8 @@
   }
 
   const appInfo = {
-    version: '2.5.0',
-    appVersion: '2.5.0',
+    version: '3.0.0',
+    appVersion: '3.0.0',
     platform: navigator.platform || 'linux',
     arch: 'x64',
     runtime: 'Tauri v2 (Rust)',
@@ -143,10 +143,10 @@
     // Updater (GitHub Releases API check)
     updater: {
       checkForUpdates: () => invoke('check_for_updates'),
-      downloadUpdate: () => invoke('open_external_url', { url: 'https://github.com/Sentinel-Mexico/WhatsNexus-Dekstop/releases/latest' }),
+      downloadUpdate: () => invoke('open_external_url', { url: 'https://github.com/Sentinel-Mexico/whatsnexus-dekstop-app/releases/latest' }),
       installUpdate: () => Promise.resolve(),
       check: () => invoke('check_for_updates'),
-      startDownload: () => invoke('open_external_url', { url: 'https://github.com/Sentinel-Mexico/WhatsNexus-Dekstop/releases/latest' }),
+      startDownload: () => invoke('open_external_url', { url: 'https://github.com/Sentinel-Mexico/whatsnexus-dekstop-app/releases/latest' }),
       installAndRestart: () => Promise.resolve(),
       onUpdateAvailable: (cb) => listen('update-available', cb),
       onUpdateNotAvailable: (cb) => listen('update-not-available', cb),

@@ -1,6 +1,6 @@
 [package]
 name = "whatsnexus"
-version = "2.5.0"
+version = "3.0.0"
 description = "Multi-account WhatsApp Web desktop client built with Rust and Tauri v2"
 authors = ["Sentinel Studio <studio@somossentinel.com>"]
 license = "GPL-3.0-or-later"

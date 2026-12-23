@@ -3,17 +3,23 @@
   "ground_truth_source": "package.json",
   "target_version": "2.5.0",
   "base_version": null,
-  "updated_at": "2026-12-23T03:35:46Z",
-  "count": 9,
+  "updated_at": "2026-12-23T03:50:42Z",
+  "count": 15,
   "tracked_files": [
     "README.es.md",
     "README.fr.md",
     "README.md",
     "README.ru.md",
     "README.zh.md",
+    "dist-web/public/version.txt",
+    "dist-web/src/preload/tauri-bridge.js",
+    "dist-web/src/renderer/renderer.js",
     "package.json",
     "public/version.txt",
-    "src/preload/preload-main.js",
+    "src-tauri/Cargo.toml",
+    "src-tauri/tauri.conf.json",
+    "src/preload/tauri-bridge.js",
+    "src/renderer/renderer.js",
     "version.txt"
   ],
   "details": [
@@ -68,6 +74,36 @@
       "in_sync": true
     },
     {
+      "path": "dist-web/public/version.txt",
+      "categories": [
+        "dedicated_plaintext"
+      ],
+      "detected_versions": [
+        "2.5.0"
+      ],
+      "in_sync": true
+    },
+    {
+      "path": "dist-web/src/preload/tauri-bridge.js",
+      "categories": [
+        "code_constant"
+      ],
+      "detected_versions": [
+        "2.5.0"
+      ],
+      "in_sync": true
+    },
+    {
+      "path": "dist-web/src/renderer/renderer.js",
+      "categories": [
+        "code_constant"
+      ],
+      "detected_versions": [
+        "2.5.0"
+      ],
+      "in_sync": true
+    },
+    {
       "path": "package.json",
       "categories": [
         "json_version"
@@ -88,9 +124,39 @@
       "in_sync": true
     },
     {
-      "path": "src/preload/preload-main.js",
+      "path": "src-tauri/Cargo.toml",
       "categories": [
-        "exact_version_token"
+        "toml_yaml_version"
+      ],
+      "detected_versions": [
+        "2.5.0"
+      ],
+      "in_sync": true
+    },
+    {
+      "path": "src-tauri/tauri.conf.json",
+      "categories": [
+        "json_version"
+      ],
+      "detected_versions": [
+        "2.5.0"
+      ],
+      "in_sync": true
+    },
+    {
+      "path": "src/preload/tauri-bridge.js",
+      "categories": [
+        "code_constant"
+      ],
+      "detected_versions": [
+        "2.5.0"
+      ],
+      "in_sync": true
+    },
+    {
+      "path": "src/renderer/renderer.js",
+      "categories": [
+        "code_constant"
       ],
       "detected_versions": [
         "2.5.0"

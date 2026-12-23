@@ -4,7 +4,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const progressFill = document.getElementById('progress-fill');
   const versionBadge = document.getElementById('version-badge');
 
-  // Query dynamic application version from main process via preload API
+  // Query dynamic application version from Rust backend via Tauri bridge
   try {
     const currentVersion = window.splashAPI && window.splashAPI.getAppVersion
       ? window.splashAPI.getAppVersion()
@@ -12,6 +12,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (currentVersion && versionBadge) {
       versionBadge.textContent = `v${currentVersion}`;
+    }
+    if (window.splashAPI && window.splashAPI.getAppVersionAsync && versionBadge) {
+      window.splashAPI.getAppVersionAsync().then((v) => {
+        if (v) versionBadge.textContent = `v${v}`;
+      }).catch(() => {});
     }
   } catch (e) {
     console.error('Failed to load version in splash:', e);

@@ -1,7 +1,9 @@
 # Dependencies & Build Artifacts
 node_modules/
 dist/
+dist-web/
 out/
+src-tauri/target/
 
 # Environment & Secrets
 .env

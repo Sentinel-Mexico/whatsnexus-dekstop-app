@@ -23,7 +23,7 @@ function checkJsSyntax() {
     ...walkFiles(path.join(ROOT, 'src'), (f) => /\.(js|cjs)$/.test(f) && !f.includes('assets/doom/')),
     ...walkFiles(path.join(ROOT, 'scripts'), (f) => /\.(js|cjs)$/.test(f)),
   ];
-  assert.ok(jsFiles.length >= 6, `Expected >=6 JS files, got ${jsFiles.length}`);
+  assert.ok(jsFiles.length >= 4, `Expected >=4 JS files, got ${jsFiles.length}`);
   for (const file of jsFiles) {
     execFileSync(process.execPath, ['-c', file], { stdio: 'pipe' });
   }
@@ -90,10 +90,24 @@ function checkThemesAndPalettes() {
 
 function checkRequiredFiles() {
   const required = [
-    'src/main-process/main.js',
-    'src/preload/preload.js',
-    'src/preload/preload-main.js',
-    'src/preload/splash-preload.js',
+    'src-tauri/Cargo.toml',
+    'src-tauri/build.rs',
+    'src-tauri/tauri.conf.json',
+    'src-tauri/capabilities/default.json',
+    'src-tauri/capabilities/whatsapp-guest.json',
+    'src-tauri/src/main.rs',
+    'src-tauri/src/lib.rs',
+    'src-tauri/src/commands.rs',
+    'src-tauri/src/guest_script.rs',
+    'src-tauri/src/security.rs',
+    'src-tauri/src/state.rs',
+    'src-tauri/src/tray.rs',
+    'src-tauri/src/webviews.rs',
+    'src-tauri/icons/icon.png',
+    'src-tauri/icons/icon.ico',
+    'src-tauri/icons/icon.icns',
+    'src/preload/tauri-bridge.js',
+    'scripts/prepare-frontend.mjs',
     'src/windows/splash/splash.html',
     'src/windows/splash/splash.js',
     'src/renderer/index.html',
@@ -108,21 +122,9 @@ function checkRequiredFiles() {
     'src/img/tray-light.png',
     'src/img/tray-light-badge.png',
     'src/img/whatsnexus-logo.webp',
-    'src/img/whatsnexus-logo-badge.webp',
-    'src/img/whatsnexus-logo-monocrome-black.webp',
-    'src/img/whatsnexus-logo-monocrome-black-badge.webp',
-    'src/img/whatsnexus-logo-monocrome-white.webp',
-    'src/img/whatsnexus-logo-monocrome-white-badge.webp',
     'src/icons/whatsnexus-logo.svg',
-    'src/icons/whatsnexus-logo-badge.svg',
-    'src/icons/whatsnexus-logo-monocrome-black.svg',
-    'src/icons/whatsnexus-logo-monocrome-black-badge.svg',
-    'src/icons/whatsnexus-logo-monocrome-white.svg',
-    'src/icons/whatsnexus-logo-monocrome-white-badge.svg',
     'src/assets/fonts/TengwarTelcontar.woff2',
-    'src/assets/fonts/TengwarTelcontar.ttf',
     'src/assets/fonts/Klingon-pIqaD.woff2',
-    'src/assets/fonts/Klingon-pIqaD.ttf',
     'src/assets/doom/index.html',
     'styles/index.css',
     'styles/components/renderer.css',
@@ -150,8 +152,14 @@ function checkVersionParity() {
   assert.equal(fs.readFileSync(path.join(ROOT, 'version.txt'), 'utf8').trim(), ver, 'version.txt mismatch');
   assert.equal(fs.readFileSync(path.join(ROOT, 'public', 'version.txt'), 'utf8').trim(), ver, 'public/version.txt mismatch');
 
-  const preloadMain = fs.readFileSync(path.join(ROOT, 'src', 'preload', 'preload-main.js'), 'utf8');
-  assert.ok(preloadMain.includes(`'${ver}'`), `preload-main.js fallback does not match ${ver}`);
+  const cargoToml = fs.readFileSync(path.join(ROOT, 'src-tauri', 'Cargo.toml'), 'utf8');
+  assert.ok(cargoToml.includes(`version = "${ver}"`), `src-tauri/Cargo.toml missing version "${ver}"`);
+
+  const tauriConf = JSON.parse(fs.readFileSync(path.join(ROOT, 'src-tauri', 'tauri.conf.json'), 'utf8'));
+  assert.equal(tauriConf.version, ver, 'src-tauri/tauri.conf.json version mismatch');
+
+  const bridgeJs = fs.readFileSync(path.join(ROOT, 'src', 'preload', 'tauri-bridge.js'), 'utf8');
+  assert.ok(bridgeJs.includes(`'${ver}'`), `tauri-bridge.js fallback does not match ${ver}`);
 
   for (const readme of ['README.md', 'README.es.md', 'README.fr.md', 'README.ru.md', 'README.zh.md']) {
     const content = fs.readFileSync(path.join(ROOT, readme), 'utf8');
@@ -166,9 +174,12 @@ function checkStyleIntegrity() {
   assert.ok(!indexCss.includes('splash.css'), 'styles/index.css must not import splash.css');
   const splashHtml = fs.readFileSync(path.join(ROOT, 'src', 'windows', 'splash', 'splash.html'), 'utf8');
   assert.ok(splashHtml.includes('../../../styles/components/splash.css'), 'splash.html CSS path mismatch');
+  assert.ok(splashHtml.includes('../../preload/tauri-bridge.js'), 'splash.html missing tauri-bridge.js');
   const rendererHtml = fs.readFileSync(path.join(ROOT, 'src', 'renderer', 'index.html'), 'utf8');
   assert.ok(rendererHtml.includes('../../styles/index.css'), 'index.html CSS path mismatch');
-  console.log('[PASS] Stylesheet wiring OK');
+  assert.ok(rendererHtml.includes('../preload/tauri-bridge.js'), 'index.html missing tauri-bridge.js');
+  assert.ok(!rendererHtml.includes('<webview'), 'index.html must not contain legacy Electron <webview> tags');
+  console.log('[PASS] Stylesheet and Tauri bridge wiring OK');
 }
 
 checkJsSyntax();

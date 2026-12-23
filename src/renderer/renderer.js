@@ -1,7 +1,8 @@
-// Fallback if running outside Electron (src/preload/preload-main.js exposes window.electronAPI)
+// Fallback if running outside Tauri (src/preload/tauri-bridge.js exposes window.whatsnexusAPI / window.electronAPI)
+const IS_TAURI = !!(window.whatsnexusAPI && window.whatsnexusAPI.isTauri);
 if (typeof window.electronAPI === 'undefined') {
   window.electronAPI = {
-    appInfo: { version: '', appVersion: '', platform: 'linux', arch: 'x64', electronVersion: 'N/A', chromeVersion: 'N/A' },
+    appInfo: { version: '2.5.0', appVersion: '2.5.0', platform: 'linux', arch: 'x64', electronVersion: 'Tauri v2', chromeVersion: 'Native WebView' },
     webviewPreloadPath: '',
     updateTrayBadge: () => {},
     updateTraySettings: () => {},
@@ -108,7 +109,76 @@ function getOSLanguage() {
 // Account state tracking
 let accounts = JSON.parse(localStorage.getItem('whatsNexusAccounts')) || [];
 let activeAccountId = null;
-const HIBERNATION_TIMEOUT = 20 * 60 * 1000; // 20 minutos (en milisegundos)
+const DEFAULT_HIBERNATION_MINUTES = 10; // Aggressive RAM savings default
+
+function getHibernationTimeoutMs() {
+  const mins = typeof settings !== 'undefined' && settings.hibernationMinutes !== undefined
+    ? Number(settings.hibernationMinutes)
+    : DEFAULT_HIBERNATION_MINUTES;
+  if (!Number.isFinite(mins) || mins <= 0) return Infinity;
+  return mins * 60 * 1000;
+}
+
+function syncNativeWebviewBounds() {
+  if (!IS_TAURI || !window.whatsnexusAPI || typeof window.whatsnexusAPI.resizeWebviewArea !== 'function') return;
+  const host = document.getElementById('webview-container');
+  if (!host) return;
+  const rect = host.getBoundingClientRect();
+  if (rect.width < 100 || rect.height < 100) return;
+  window.whatsnexusAPI.resizeWebviewArea({
+    x: Math.round(rect.left),
+    y: Math.round(rect.top),
+    width: Math.round(rect.width),
+    height: Math.round(rect.height)
+  }).catch(() => {});
+}
+
+function hideNativeWebviews() {
+  if (IS_TAURI && window.whatsnexusAPI && typeof window.whatsnexusAPI.hideAllAccountWebviews === 'function') {
+    window.whatsnexusAPI.hideAllAccountWebviews().catch(() => {});
+  }
+}
+
+function restoreActiveNativeWebview() {
+  if (!IS_TAURI || !activeAccountId) return;
+  if (activeNetworkScenario) return;
+  const anyOverlayOpen =
+    (settingsView && !settingsView.classList.contains('hidden')) ||
+    (donationsView && !donationsView.classList.contains('hidden')) ||
+    (doomView && !doomView.classList.contains('hidden')) ||
+    document.querySelectorAll('.app-modal-backdrop:not(.hidden)').length > 0;
+  if (anyOverlayOpen) return;
+  const acc = accounts.find(a => a.id === activeAccountId);
+  if (!acc || acc.enabled === false || acc.hibernated) return;
+  syncNativeWebviewBounds();
+  window.whatsnexusAPI.showAccountWebview(activeAccountId).catch(() => {});
+}
+
+async function refreshMemoryStatsUI() {
+  const totalEl = document.getElementById('memory-total-value');
+  const activeEl = document.getElementById('memory-active-count');
+  const hibEl = document.getElementById('memory-hibernated-count');
+  if (!totalEl && !activeEl && !hibEl) return;
+
+  const activeCount = accounts.filter(a => a.enabled !== false && !a.hibernated).length;
+  const hibCount = accounts.filter(a => a.enabled === false || !!a.hibernated).length;
+  if (activeEl) activeEl.textContent = String(activeCount);
+  if (hibEl) hibEl.textContent = String(hibCount);
+
+  if (IS_TAURI && window.whatsnexusAPI && typeof window.whatsnexusAPI.getMemoryStats === 'function') {
+    try {
+      const stats = await window.whatsnexusAPI.getMemoryStats();
+      if (stats && totalEl) {
+        totalEl.textContent = stats.totalRssMb > 0 ? `${stats.totalRssMb.toFixed(1)} MB` : `${activeCount} WebView(s)`;
+      }
+      if (stats && activeEl && typeof stats.activeWebviewsCount === 'number') {
+        activeEl.textContent = String(stats.activeWebviewsCount);
+      }
+    } catch (_) {}
+  } else if (totalEl) {
+    totalEl.textContent = `${activeCount} activo(s)`;
+  }
+}
 
 // Settings
 let settings = JSON.parse(localStorage.getItem('whatsNexusSettings')) || {
@@ -159,6 +229,10 @@ if (settings.spellcheckLanguages === undefined) {
 
 if (settings.doomizate === undefined) {
   settings.doomizate = false;
+}
+
+if (settings.hibernationMinutes === undefined) {
+  settings.hibernationMinutes = DEFAULT_HIBERNATION_MINUTES;
 }
 
 if (!settings.themePalette) {
@@ -1703,6 +1777,25 @@ function retryLoadAccount(accountId) {
 window.retryLoadAccount = retryLoadAccount;
 
 function buildWebviewDOM(account, parentContainer) {
+  if (IS_TAURI && window.whatsnexusAPI && typeof window.whatsnexusAPI.ensureAccountWebview === 'function') {
+    const isDark = getEffectiveThemeIsDark();
+    syncNativeWebviewBounds();
+    window.whatsnexusAPI.ensureAccountWebview(
+      account.id,
+      account.partition || account.id,
+      !!account.dnd,
+      isDark
+    ).then(() => {
+      if (activeAccountId === account.id && !activeNetworkScenario) {
+        restoreActiveNativeWebview();
+      }
+      refreshMemoryStatsUI();
+    }).catch((err) => {
+      console.error(`[Tauri WebView ${account.id}] Error creating child webview:`, err);
+    });
+    return;
+  }
+
   const webview = document.createElement('webview');
   webview.id = `webview_${account.id}`;
   webview.setAttribute('src', 'https://web.whatsapp.com/');
@@ -1882,10 +1975,12 @@ function buildWebviewDOM(account, parentContainer) {
 }
 
 function checkHibernation() {
+  const timeoutMs = getHibernationTimeoutMs();
+  if (!Number.isFinite(timeoutMs)) return;
   const now = Date.now();
   accounts.forEach(acc => {
     // Si la cuenta NO está activa en este momento y pasó el tiempo de inactividad
-    if (activeAccountId !== acc.id && !acc.hibernated && (now - acc.lastAccessed > HIBERNATION_TIMEOUT)) {
+    if (activeAccountId !== acc.id && !acc.hibernated && (now - acc.lastAccessed > timeoutMs)) {
       hibernateWebview(acc.id);
     }
   });
@@ -1894,7 +1989,11 @@ function checkHibernation() {
 function hibernateWebview(id) {
   const acc = accounts.find(a => a.id === id);
   if (!acc) return;
-  
+
+  if (IS_TAURI && window.whatsnexusAPI && typeof window.whatsnexusAPI.hibernateAccountWebview === 'function') {
+    window.whatsnexusAPI.hibernateAccountWebview(id).catch(() => {});
+  }
+
   const webview = document.getElementById(`webview_${id}`);
   if (webview) {
     try {
@@ -1902,22 +2001,33 @@ function hibernateWebview(id) {
     } catch (_) {}
     webview.remove(); // DESTRUCCIÓN TOTAL: Libera RAM.
   }
-  if (acc.partition && window.electronAPI && typeof electronAPI.destroyWebviewContents === 'function') {
+  if (!IS_TAURI && acc.partition && window.electronAPI && typeof electronAPI.destroyWebviewContents === 'function') {
     try {
       electronAPI.destroyWebviewContents(acc.partition);
     } catch (_) {}
   }
   accountUnreadCounts[id] = 0;
   updateTotalUnread();
-  
+
   const overlay = document.getElementById(`hibernation_${id}`);
   if (overlay) {
     overlay.classList.remove('hidden');
   }
-  
+
   acc.hibernated = true;
+  refreshMemoryStatsUI();
+  if (settingsView && !settingsView.classList.contains('hidden')) {
+    renderSettingsAccounts();
+  }
   console.log(`[Hibernation] Cuenta ${id} hibernada para ahorrar memoria.`);
 }
+
+window.hibernateAccountNow = (id) => {
+  hibernateWebview(id);
+  if (activeAccountId === id) {
+    hideNativeWebviews();
+  }
+};
 
 window.wakeWebview = (id) => {
   const acc = accounts.find(a => a.id === id);
@@ -1950,11 +2060,15 @@ function closeDonationsView() {
 function closeDoomView() {
   if (doomView) doomView.classList.add('hidden');
   if (doomBtn) doomBtn.classList.remove('active');
+  // Destroy Freedoom iframe immediately on close to reclaim WASM memory
+  const iframe = document.getElementById('doom-iframe');
+  if (iframe) iframe.remove();
 }
 
 function openDoomView() {
   closeSettingsView();
   closeDonationsView();
+  hideNativeWebviews();
 
   // Deactivate active account tab in sidebar and hide all account webviews
   document.querySelectorAll('.account-item').forEach(item => item.classList.remove('active'));
@@ -1966,23 +2080,19 @@ function openDoomView() {
   if (doomView) {
     doomView.classList.remove('hidden');
 
-    let doomWebview = document.getElementById('doom-webview');
-    if (!doomWebview) {
-      doomWebview = document.createElement('webview');
-      doomWebview.id = 'doom-webview';
-      doomWebview.setAttribute('webpreferences', 'contextIsolation=true');
-      doomWebview.setAttribute('allowpopups', 'false');
-      doomWebview.addEventListener('new-window', (e) => {
-        e.preventDefault();
-        if (e.url && window.electronAPI && typeof window.electronAPI.openExternal === 'function') {
-          window.electronAPI.openExternal(e.url);
-        }
-      });
-      doomView.appendChild(doomWebview);
+    const host = document.getElementById('doom-frame-host') || doomView;
+    let doomIframe = document.getElementById('doom-iframe');
+    if (!doomIframe) {
+      doomIframe = document.createElement('iframe');
+      doomIframe.id = 'doom-iframe';
+      doomIframe.title = 'Freedoom';
+      doomIframe.setAttribute('allow', 'autoplay');
+      host.appendChild(doomIframe);
     }
-    if (doomWebview && (!doomWebview.src || doomWebview.src === 'about:blank' || !doomWebview.src.includes('assets/doom/index.html'))) {
-      const activeLang = settings.language || 'en';
-      doomWebview.src = `../assets/doom/index.html?lang=${encodeURIComponent(activeLang)}`;
+    const activeLang = settings.language || 'en';
+    const targetSrc = `../assets/doom/index.html?lang=${encodeURIComponent(activeLang)}`;
+    if (!doomIframe.src || doomIframe.src === 'about:blank' || !doomIframe.src.includes('assets/doom/index.html')) {
+      doomIframe.src = targetSrc;
     }
   }
 }
@@ -1990,6 +2100,7 @@ function openDoomView() {
 function openDonationsView() {
   closeSettingsView();
   closeDoomView();
+  hideNativeWebviews();
   // Deactivate active account tab in sidebar and hide webviews
   document.querySelectorAll('.account-item').forEach(item => item.classList.remove('active'));
   document.querySelectorAll('.account-container').forEach(container => container.classList.add('hidden'));
@@ -2003,6 +2114,7 @@ function openDonationsView() {
 function openSettingsView() {
   closeDonationsView();
   closeDoomView();
+  hideNativeWebviews();
   // Deactivate active account tab in sidebar and hide webviews
   document.querySelectorAll('.account-item').forEach(item => item.classList.remove('active'));
   document.querySelectorAll('.account-container').forEach(container => container.classList.add('hidden'));
@@ -2021,6 +2133,7 @@ function openSettingsView() {
   if (defaultPanel) defaultPanel.classList.add('active');
 
   renderSettingsAccounts();
+  refreshMemoryStatsUI();
   initDownloadPathUI();
   loadAboutInfo();
 }
@@ -2033,6 +2146,7 @@ function activateAccount(id) {
   if (!id) {
     activeAccountId = null;
     localStorage.removeItem('whatsNexusActiveAccount');
+    hideNativeWebviews();
     document.querySelectorAll('.account-item').forEach(item => item.classList.remove('active'));
     document.querySelectorAll('.account-container').forEach(container => container.classList.add('hidden'));
     emptyState.classList.remove('hidden');
@@ -2089,7 +2203,22 @@ function activateAccount(id) {
   
   if (targetAcc) {
     targetAcc.lastAccessed = Date.now();
-    if (targetAcc.hibernated) wakeWebview(id);
+    if (targetAcc.hibernated) {
+      wakeWebview(id);
+    } else if (IS_TAURI && !activeNetworkScenario) {
+      syncNativeWebviewBounds();
+      window.whatsnexusAPI.ensureAccountWebview(
+        targetAcc.id,
+        targetAcc.partition || targetAcc.id,
+        !!targetAcc.dnd,
+        getEffectiveThemeIsDark()
+      ).then(() => {
+        if (activeAccountId === targetAcc.id && !activeNetworkScenario) {
+          window.whatsnexusAPI.showAccountWebview(targetAcc.id).catch(() => {});
+        }
+        refreshMemoryStatsUI();
+      }).catch(() => {});
+    }
   }
 }
 
@@ -2448,6 +2577,11 @@ function renderSettingsAccounts() {
           </div>
         </div>
         <div class="account-card-actions">
+          ${!acc.hibernated ? `
+          <button type="button" class="btn-card-action hibernate-btn" title="Hibernar">
+            <i class="fa-solid fa-moon"></i>
+            <span>Hibernar</span>
+          </button>` : `<span class="hibernated-badge"><i class="fa-solid fa-moon"></i> Hibernada</span>`}
           <button type="button" class="btn-card-action edit-btn" title="${escapeHtml(lang.btn_edit || 'Editar')}">
             <i class="fa-solid fa-pen-to-square"></i>
             <span>${escapeHtml(lang.btn_edit || 'Editar')}</span>
@@ -2494,6 +2628,11 @@ function renderSettingsAccounts() {
     `;
 
     // Programmatic event listeners strictly avoiding inline handlers for CSP compliance
+    const hibernateBtn = card.querySelector('.hibernate-btn');
+    if (hibernateBtn) {
+      hibernateBtn.addEventListener('click', () => window.hibernateAccountNow(acc.id));
+    }
+
     const editBtn = card.querySelector('.edit-btn');
     if (editBtn) {
       editBtn.addEventListener('click', () => toggleEditAccountName(acc.id));
@@ -2732,7 +2871,23 @@ initCustomDropdown('theme-select');
 initCustomDropdown('tray-style-select');
 initCustomDropdown('privacy-preset-select');
 initCustomDropdown('network-proxy-type');
+initCustomDropdown('hibernation-timeout-select');
 initCustomDropdown('language-select', { renderOption: renderLanguageOption });
+
+const hibernationTimeoutSelect = document.getElementById('hibernation-timeout-select');
+if (hibernationTimeoutSelect) {
+  hibernationTimeoutSelect.value = String(settings.hibernationMinutes ?? DEFAULT_HIBERNATION_MINUTES);
+  const labelEl = document.getElementById('hibernation-timeout-select-label');
+  if (labelEl) {
+    labelEl.textContent = settings.hibernationMinutes > 0 ? `${settings.hibernationMinutes} min` : 'Desactivada';
+  }
+  hibernationTimeoutSelect.addEventListener('change', (e) => {
+    const val = Number(e.target.value);
+    settings.hibernationMinutes = Number.isFinite(val) ? val : DEFAULT_HIBERNATION_MINUTES;
+    saveSettings();
+    refreshMemoryStatsUI();
+  });
+}
 
 document.addEventListener('click', () => {
   document.querySelectorAll('.custom-select-options.open').forEach(el => el.classList.remove('open'));
@@ -2958,6 +3113,7 @@ const btnCloseGplModalAction = document.getElementById('btn-close-gpl-modal-acti
 
 function openGplModal() {
   if (gplModal) {
+    hideNativeWebviews();
     gplModal.classList.remove('hidden');
   }
 }
@@ -2965,6 +3121,7 @@ function openGplModal() {
 function closeGplModal() {
   if (gplModal) {
     gplModal.classList.add('hidden');
+    restoreActiveNativeWebview();
   }
 }
 
@@ -3478,6 +3635,7 @@ function showOfflineOverlay(scenario) {
   if (!overlay) return;
 
   // Make sure webviews are hidden so their native window surface does not occlude the overlay in Linux
+  hideNativeWebviews();
   document.querySelectorAll('#webview-container webview').forEach(wv => {
     wv.style.visibility = 'hidden';
   });
@@ -3556,6 +3714,7 @@ function hideOfflineOverlay() {
   }
 
   // Restore webview visibility
+  restoreActiveNativeWebview();
   document.querySelectorAll('#webview-container webview').forEach(wv => {
     wv.style.visibility = '';
   });
@@ -3882,6 +4041,84 @@ if (electronAPI.onSelectAccount) {
     if (accountId) {
       activateAccount(accountId);
     }
+  });
+}
+
+// ========================================================
+// Tauri v2 Native Multi-WebView Guest Events & Bounds Sync
+// ========================================================
+if (IS_TAURI && window.whatsnexusAPI) {
+  window.whatsnexusAPI.onGuestProfilePicture((data) => {
+    if (!data || !data.accountId || !data.avatarUrl) return;
+    const acc = accounts.find(a => a.id === data.accountId);
+    if (acc && acc.avatarUrl !== data.avatarUrl) {
+      acc.avatarUrl = data.avatarUrl;
+      saveAccounts();
+      updateAccountSidebarItem(acc);
+      renderSettingsAccounts();
+    }
+  });
+
+  window.whatsnexusAPI.onGuestProfileName((data) => {
+    if (!data || !data.accountId || !data.name) return;
+    const acc = accounts.find(a => a.id === data.accountId);
+    if (acc && acc.name !== data.name) {
+      const lang = i18n[settings.language] || i18n['en'] || {};
+      const isGenericName = !acc.isCustomNamed ||
+        (lang.default_account_name && acc.name.startsWith(lang.default_account_name)) ||
+        acc.name.startsWith('Account') ||
+        acc.name.startsWith('Cuenta') ||
+        acc.name.startsWith('+');
+      if (isGenericName) {
+        acc.name = data.name;
+        saveAccounts();
+        updateAccountSidebarItem(acc);
+        renderSettingsAccounts();
+      }
+    }
+  });
+
+  window.whatsnexusAPI.onGuestUnreadCount((data) => {
+    if (!data || !data.accountId) return;
+    accountUnreadCounts[data.accountId] = Number(data.count) || 0;
+    updateTotalUnread();
+  });
+
+  window.whatsnexusAPI.onGuestNotification((notifData) => {
+    if (!notifData || !notifData.accountId) return;
+    const acc = accounts.find(a => a.id === notifData.accountId);
+    if (!acc || acc.dnd || acc.enabled === false) return;
+    if (!settings.notifications || settings.notifications.desktopNotifications === false) return;
+
+    const langDict = (typeof currentTranslations !== 'undefined' && currentTranslations) ||
+      (typeof i18n !== 'undefined' && i18n[settings.language]) || fallbackTranslations || {};
+    let title = notifData.title || 'WhatsApp';
+    let body = notifData.body || '';
+    if (settings.notifications.contactName === false) {
+      title = langDict.notif_hidden_contact || 'Hidden contact';
+    }
+    if (settings.notifications.messagePreview === false) {
+      body = langDict.notif_hidden_message || 'Hidden message';
+    }
+    window.whatsnexusAPI.showNativeNotification({
+      title,
+      body,
+      silent: settings.notifications.notificationSound === false
+    });
+  });
+
+  window.addEventListener('DOMContentLoaded', () => {
+    const host = document.getElementById('webview-container');
+    if (host && typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(() => syncNativeWebviewBounds());
+      ro.observe(host);
+    }
+    window.addEventListener('resize', () => syncNativeWebviewBounds());
+    setInterval(() => {
+      if (settingsView && !settingsView.classList.contains('hidden')) {
+        refreshMemoryStatsUI();
+      }
+    }, 5000);
   });
 }
 

@@ -2783,13 +2783,84 @@ body.theme-light .permissions-notice-box {
   z-index: -1 !important;
 }
 
-#doom-webview {
-  display: flex;
-  flex: 1;
+#doom-webview,
+#doom-frame-host,
+#doom-iframe {
   width: 100%;
   height: 100%;
   border: none;
-  background-color: #000000;
+  display: block;
+}
+
+/* Tauri v2 Memory & Aggressive Hibernation Panel */
+.memory-status-card {
+  margin-bottom: 18px;
+  padding: 16px 20px;
+  background-color: var(--bg-sidebar);
+  border: 1px solid var(--border-color);
+  border-radius: var(--shape-md, 16px);
+}
+
+.memory-metrics-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 12px;
+  margin-bottom: 14px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.memory-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.memory-metric-label {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.memory-metric-value {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.hibernation-timeout-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.hibernation-timeout-row .setting-info {
+  flex: 1;
+  min-width: 180px;
+}
+
+.btn-card-action.hibernate-btn:hover {
+  border-color: var(--bg-active);
+  color: var(--bg-active);
+}
+
+.hibernated-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 9999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  background-color: var(--bg-hover);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-color);
+  white-space: nowrap;
 }
 
 /* ==========================================================================

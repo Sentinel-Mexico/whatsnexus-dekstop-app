@@ -1,9 +1,9 @@
 {
   "status": "discovered",
   "ground_truth_source": ".agent/semver-ledger.json",
-  "target_version": "3.1.0",
-  "base_version": "3.0.2",
-  "updated_at": "2026-12-23T05:55:22Z",
+  "target_version": "3.1.1",
+  "base_version": "3.1.0",
+  "updated_at": "2026-12-23T06:24:35Z",
   "count": 15,
   "tracked_files": [
     "README.es.md",
@@ -29,7 +29,7 @@
         "exact_version_token"
       ],
       "detected_versions": [
-        "3.1.0"
+        "3.1.1"
       ],
       "in_sync": true
     },
@@ -39,7 +39,7 @@
         "exact_version_token"
       ],
       "detected_versions": [
-        "3.1.0"
+        "3.1.1"
       ],
       "in_sync": true
     },
@@ -49,7 +49,7 @@
         "exact_version_token"
       ],
       "detected_versions": [
-        "3.1.0"
+        "3.1.1"
       ],
       "in_sync": true
     },
@@ -59,7 +59,7 @@
         "exact_version_token"
       ],
       "detected_versions": [
-        "3.1.0"
+        "3.1.1"
       ],
       "in_sync": true
     },
@@ -69,7 +69,7 @@
         "exact_version_token"
       ],
       "detected_versions": [
-        "3.1.0"
+        "3.1.1"
       ],
       "in_sync": true
     },
@@ -79,7 +79,7 @@
         "dedicated_plaintext"
       ],
       "detected_versions": [
-        "3.1.0"
+        "3.1.1"
       ],
       "in_sync": true
     },
@@ -89,7 +89,7 @@
         "code_constant"
       ],
       "detected_versions": [
-        "3.1.0"
+        "3.1.1"
       ],
       "in_sync": true
     },
@@ -99,7 +99,7 @@
         "code_constant"
       ],
       "detected_versions": [
-        "3.1.0"
+        "3.1.1"
       ],
       "in_sync": true
     },
@@ -109,7 +109,7 @@
         "json_version"
       ],
       "detected_versions": [
-        "3.1.0"
+        "3.1.1"
       ],
       "in_sync": true
     },
@@ -119,7 +119,7 @@
         "dedicated_plaintext"
       ],
       "detected_versions": [
-        "3.1.0"
+        "3.1.1"
       ],
       "in_sync": true
     },
@@ -129,7 +129,7 @@
         "toml_yaml_version"
       ],
       "detected_versions": [
-        "3.1.0"
+        "3.1.1"
       ],
       "in_sync": true
     },
@@ -139,7 +139,7 @@
         "json_version"
       ],
       "detected_versions": [
-        "3.1.0"
+        "3.1.1"
       ],
       "in_sync": true
     },
@@ -149,7 +149,7 @@
         "code_constant"
       ],
       "detected_versions": [
-        "3.1.0"
+        "3.1.1"
       ],
       "in_sync": true
     },
@@ -159,7 +159,7 @@
         "code_constant"
       ],
       "detected_versions": [
-        "3.1.0"
+        "3.1.1"
       ],
       "in_sync": true
     },
@@ -169,7 +169,7 @@
         "dedicated_plaintext"
       ],
       "detected_versions": [
-        "3.1.0"
+        "3.1.1"
       ],
       "in_sync": true
     }

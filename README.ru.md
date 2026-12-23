@@ -4,7 +4,7 @@
 
 # WhatsNexus Desktop
 
-![Версия](https://img.shields.io/badge/VERSION-v3.1.0-4c9e5f?style=for-the-badge)
+![Версия](https://img.shields.io/badge/VERSION-v3.1.1-4c9e5f?style=for-the-badge)
 ![Платформы](https://img.shields.io/badge/PLATFORMS-WINDOWS%20%7C%20MACOS%20%7C%20LINUX-1e2922?style=for-the-badge)
 ![Runtime](https://img.shields.io/badge/TAURI%20v2-RUST-2d3d33?style=for-the-badge&logo=tauri&logoColor=edf4ef)
 ![Лицензия](https://img.shields.io/badge/LICENSE-GPL--3.0--OR--LATER-3f8851?style=for-the-badge)

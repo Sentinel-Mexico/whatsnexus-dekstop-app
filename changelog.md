@@ -6,6 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ---
 
+## [3.1.1] - 2026-12-23
+
+### Fixed
+- **Button White/Dark Borders Across UI:** Fixed native browser 3D bevel borders and dark text appearing on primary and secondary buttons (including **About** links, license confirmation, and update modal actions) by unifying `.btn`, `.btn-primary`, and `.btn-secondary` with flat, border-clean Material 3 Expressive pill styling.
+- **About Screen WebView & OS Specs:** Fixed the `WEBVIEW: N/A` readout in **About** to display the real native engine (`WebKitGTK 4.1`, `WebView2`, or `WKWebView`) and friendly Linux distribution name from `/etc/os-release`.
+
+### Changed
+- **Complete Multi-Theme Visual Unification:** Synchronized all 16 palettes, Light/Dark modes, and the Custom Theme Studio with every Sentinel design-system token alias, removed remaining hardcoded green/teal literals in CSS, and unified all button shapes, inputs, focus rings, segmented controls, badges, progress bars, and modal accents across the entire app.
+
 ## [3.1.0] - 2026-12-23
 
 ### Added

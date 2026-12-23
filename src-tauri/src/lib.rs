@@ -3,12 +3,13 @@ mod guest_script;
 mod security;
 mod state;
 mod tray;
+mod updater;
 mod webviews;
 
 use std::sync::atomic::Ordering;
 use std::time::Duration;
 use tauri::image::Image;
-use tauri::window::WindowBuilder;
+use tauri::window::{Color, WindowBuilder};
 use tauri::{LogicalPosition, LogicalSize, Manager, WebviewBuilder, WebviewUrl, WebviewWindowBuilder, WindowEvent};
 
 use state::{load_json_file, permissions_file, system_settings_file, AppState};
@@ -63,6 +64,8 @@ pub fn run() {
             commands::load_locale,
             commands::load_themes,
             commands::check_for_updates,
+            commands::download_update,
+            commands::install_and_restart_update,
             commands::guest_report_profile,
             commands::guest_dispatch_notification,
             commands::guest_open_external,
@@ -86,7 +89,7 @@ pub fn run() {
 
             let app_icon = Image::from_bytes(include_bytes!("../icons/icon.png")).ok();
 
-            // 1. Create branded 7.5s splash window
+            // 1. Create branded frameless transparent splash window
             let mut splash_builder = WebviewWindowBuilder::new(
                 &handle,
                 "splash",
@@ -96,14 +99,13 @@ pub fn run() {
             .inner_size(480.0, 300.0)
             .resizable(false)
             .decorations(false)
+            .shadow(false)
+            .skip_taskbar(true)
+            .transparent(true)
+            .background_color(Color(0, 0, 0, 0))
             .always_on_top(true)
             .center()
             .visible(true);
-
-            #[cfg(not(target_os = "linux"))]
-            {
-                splash_builder = splash_builder.transparent(true);
-            }
 
             if let Some(ref icon) = app_icon {
                 splash_builder = splash_builder.icon(icon.clone())?;
@@ -115,6 +117,7 @@ pub fn run() {
                 .title("WhatsNexus")
                 .inner_size(1200.0, 800.0)
                 .min_inner_size(760.0, 520.0)
+                .background_color(Color(21, 28, 23, 255))
                 .visible(false)
                 .center();
 
@@ -127,7 +130,8 @@ pub fn run() {
             let ui_builder = WebviewBuilder::new(
                 UI_WEBVIEW_LABEL,
                 WebviewUrl::App("src/renderer/index.html".into()),
-            );
+            )
+            .background_color(Color(21, 28, 23, 255));
             let _ui_wv = main_window.add_child(
                 ui_builder,
                 LogicalPosition::new(0.0, 0.0),
@@ -158,17 +162,17 @@ pub fn run() {
             // 4. Persistent system tray
             let _ = tray::create_tray(&handle);
 
-            // 5. Strict 7500ms splash screen transition per Sentinel specification
+            // 5. Fallback 7500ms splash screen transition per Sentinel specification
             let timer_handle = handle.clone();
             tauri::async_runtime::spawn(async move {
                 std::thread::sleep(Duration::from_millis(7500));
                 if let Some(splash) = timer_handle.get_webview_window("splash") {
                     let _ = splash.destroy();
-                }
-                if let Some(main_win) = timer_handle.get_window("main") {
-                    let _ = main_win.show();
-                    let _ = main_win.set_focus();
-                    webviews::resize_layout(&timer_handle);
+                    if let Some(main_win) = timer_handle.get_window("main") {
+                        let _ = main_win.show();
+                        let _ = main_win.set_focus();
+                        webviews::resize_layout(&timer_handle);
+                    }
                 }
             });
 

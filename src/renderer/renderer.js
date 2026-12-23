@@ -2,7 +2,7 @@
 const IS_TAURI = !!(window.whatsnexusAPI && window.whatsnexusAPI.isTauri);
 if (typeof window.electronAPI === 'undefined') {
   window.electronAPI = {
-    appInfo: { version: '3.0.2', appVersion: '3.0.2', platform: 'linux', arch: 'x64', electronVersion: 'Tauri v2', chromeVersion: 'Native WebView' },
+    appInfo: { version: '3.1.0', appVersion: '3.1.0', platform: 'linux', arch: 'x64', electronVersion: 'Tauri v2', chromeVersion: 'Native WebView' },
     webviewPreloadPath: '',
     updateTrayBadge: () => {},
     updateTraySettings: () => {},
@@ -858,11 +858,47 @@ function readNetworkFields() {
   };
 }
 
+// Sleek non-blocking toast notifications for instant UX micro-feedback
+function showToast(message, type = 'info') {
+  const host = document.getElementById('app-toast-container');
+  if (!host || !message) return;
+
+  while (host.children.length >= 3) {
+    host.removeChild(host.firstChild);
+  }
+
+  const iconClass = type === 'success'
+    ? 'fa-circle-check'
+    : type === 'warning'
+      ? 'fa-triangle-exclamation'
+      : type === 'error'
+        ? 'fa-circle-exclamation'
+        : 'fa-circle-info';
+
+  const toast = document.createElement('div');
+  toast.className = `app-toast toast-${type}`;
+  toast.setAttribute('role', 'status');
+  toast.innerHTML = `<i class="fa-solid ${iconClass}"></i><span>${escapeHtml(String(message))}</span>`;
+  host.appendChild(toast);
+
+  setTimeout(() => {
+    toast.classList.add('is-leaving');
+    setTimeout(() => {
+      if (toast.parentNode) toast.parentNode.removeChild(toast);
+    }, 200);
+  }, 2800);
+}
+
+let lastSettingsTabId = 'tab-accounts';
+let latestUpdateInfo = null;
+let hasAvailableUpdate = false;
+
 async function saveNetworkFields() {
   refreshNetworkFields();
   if (!networkProxyHost.checkValidity()) return networkProxyHost.reportValidity();
   if (!networkProxyPort.checkValidity()) return networkProxyPort.reportValidity();
   if (electronAPI.setNetworkSettings) await electronAPI.setNetworkSettings(readNetworkFields());
+  showToast('Configuración de red guardada', 'success');
 }
 
 async function initNetworkFields() {
@@ -889,10 +925,43 @@ networkResetBtn.addEventListener('click', async () => {
   networkProxyPort.value = '';
   networkStrictToggle.checked = true;
   await saveNetworkFields();
+  showToast('Proxy restablecido a valores por defecto', 'info');
 });
 
-// Unread messages tracking per account for System Tray
+// Unread messages tracking per account for System Tray & Sidebar Badges
 const accountUnreadCounts = {};
+
+function updateSidebarBadges() {
+  accounts.forEach(acc => {
+    const li = document.querySelector(`.account-item[data-id="${acc.id}"]`);
+    if (!li) return;
+    const isHib = !!acc.hibernated;
+    const isDnd = !!acc.dnd;
+    const unread = (!isDnd && acc.enabled !== false) ? (accountUnreadCounts[acc.id] || 0) : 0;
+
+    li.classList.toggle('is-hibernated', isHib);
+
+    const unreadEl = li.querySelector('.account-unread-badge');
+    if (unreadEl) {
+      if (unread > 0) {
+        unreadEl.textContent = unread > 99 ? '99+' : String(unread);
+        unreadEl.classList.remove('hidden');
+      } else {
+        unreadEl.classList.add('hidden');
+      }
+    }
+
+    const dndEl = li.querySelector('.account-dnd-badge');
+    if (dndEl) {
+      dndEl.classList.toggle('hidden', !isDnd);
+    }
+
+    const hibEl = li.querySelector('.account-hibernated-badge');
+    if (hibEl) {
+      hibEl.classList.toggle('hidden', !isHib || isDnd);
+    }
+  });
+}
 
 function updateTotalUnread() {
   let total = 0;
@@ -901,6 +970,7 @@ function updateTotalUnread() {
       total += (accountUnreadCounts[acc.id] || 0);
     }
   });
+  updateSidebarBadges();
   electronAPI.updateTrayBadge(total);
 }
 
@@ -1647,7 +1717,10 @@ function initSidebarBottomTooltips() {
     donBtn.addEventListener('click', () => floatingTooltip.classList.remove('visible'));
   }
   if (setBtn) {
-    attachSidebarTooltip(setBtn, () => (i18n[settings.language] || i18n['en'])?.tooltip_settings || 'Settings');
+    attachSidebarTooltip(setBtn, () => {
+      const base = (i18n[settings.language] || i18n['en'])?.tooltip_settings || 'Settings';
+      return hasAvailableUpdate ? `${base} (Ctrl+,) • Actualización disponible` : `${base} (Ctrl+,)`;
+    });
     setBtn.addEventListener('click', () => floatingTooltip.classList.remove('visible'));
   }
 }
@@ -1659,7 +1732,7 @@ function renderAccountSidebarItem(account) {
   if (!listEl) return;
 
   const li = document.createElement('li');
-  li.className = 'account-item';
+  li.className = 'account-item' + (account.hibernated ? ' is-hibernated' : '');
   li.dataset.id = account.id;
   li.title = account.name;
   
@@ -1667,11 +1740,18 @@ function renderAccountSidebarItem(account) {
     <div class="account-avatar" id="avatar_${account.id}">
       ${getAvatarHtml(account)}
     </div>
+    <span class="account-unread-badge hidden">0</span>
+    <span class="account-dnd-badge hidden" aria-hidden="true"><i class="fa-solid fa-bell-slash"></i></span>
+    <span class="account-hibernated-badge hidden" aria-hidden="true"><i class="fa-solid fa-moon"></i></span>
   `;
 
   attachSidebarTooltip(li, () => {
     const currentAcc = accounts.find(a => a.id === account.id) || account;
-    return currentAcc.name || 'WhatsApp';
+    const enabledList = accounts.filter(a => a.enabled !== false);
+    const idx = enabledList.findIndex(a => a.id === account.id);
+    const shortcutHint = idx >= 0 && idx < 9 ? ` (Ctrl+${idx + 1})` : '';
+    const stateHint = currentAcc.hibernated ? ' • Hibernada' : (currentAcc.dnd ? ' • No molestar' : '');
+    return `${currentAcc.name || 'WhatsApp'}${shortcutHint}${stateHint}`;
   });
   
   li.addEventListener('click', () => {
@@ -1680,6 +1760,7 @@ function renderAccountSidebarItem(account) {
   });
   
   listEl.appendChild(li);
+  updateSidebarBadges();
 }
 
 function updateAccountSidebarItem(account) {
@@ -1691,6 +1772,7 @@ function updateAccountSidebarItem(account) {
   if (li) {
     li.title = account.name;
   }
+  updateSidebarBadges();
 }
 
 function createWebviewContainer(account, startHibernated = false) {
@@ -2043,6 +2125,7 @@ function hibernateWebview(id) {
   }
 
   acc.hibernated = true;
+  updateSidebarBadges();
   refreshMemoryStatsUI();
   if (settingsView && !settingsView.classList.contains('hidden')) {
     renderSettingsAccounts();
@@ -2051,10 +2134,12 @@ function hibernateWebview(id) {
 }
 
 window.hibernateAccountNow = (id) => {
+  const acc = accounts.find(a => a.id === id);
   hibernateWebview(id);
   if (activeAccountId === id) {
     hideNativeWebviews();
   }
+  showToast(`Cuenta "${(acc && acc.name) || 'WhatsApp'}" hibernada para liberar RAM`, 'info');
 };
 
 window.wakeWebview = (id) => {
@@ -2071,6 +2156,11 @@ window.wakeWebview = (id) => {
     if (container) buildWebviewDOM(acc, container);
     
     acc.hibernated = false;
+    const li = document.querySelector(`.account-item[data-id="${id}"]`);
+    if (li && IS_TAURI) {
+      li.classList.add('is-waking');
+    }
+    updateSidebarBadges();
     console.log(`[Hibernation] Cuenta ${id} despertada.`);
   }
 };
@@ -2139,7 +2229,7 @@ function openDonationsView() {
   if (donationsView) donationsView.classList.remove('hidden');
 }
 
-function openSettingsView() {
+function openSettingsView(preferredTabId) {
   closeDonationsView();
   closeDoomView();
   hideNativeWebviews();
@@ -2152,13 +2242,15 @@ function openSettingsView() {
   if (settingsBtn) settingsBtn.classList.add('active');
   if (settingsView) settingsView.classList.remove('hidden');
 
-  // Always reset to default settings tab: "Gestión de cuentas" (tab-accounts)
+  // Jump directly to About when an update is pending; otherwise reopen last used tab
+  const targetTab = preferredTabId || (hasAvailableUpdate ? 'tab-about' : (lastSettingsTabId || 'tab-accounts'));
   tabBtns.forEach(b => b.classList.remove('active'));
   settingsPanels.forEach(p => p.classList.remove('active'));
-  const defaultTabBtn = document.querySelector('.tab-btn[data-tab="tab-accounts"]');
-  const defaultPanel = document.getElementById('tab-accounts');
-  if (defaultTabBtn) defaultTabBtn.classList.add('active');
-  if (defaultPanel) defaultPanel.classList.add('active');
+  const targetBtn = document.querySelector(`.tab-btn[data-tab="${targetTab}"]`) || document.querySelector('.tab-btn[data-tab="tab-accounts"]');
+  const targetPanel = document.getElementById(targetTab) || document.getElementById('tab-accounts');
+  if (targetBtn) targetBtn.classList.add('active');
+  if (targetPanel) targetPanel.classList.add('active');
+  if (targetBtn && targetBtn.dataset.tab) lastSettingsTabId = targetBtn.dataset.tab;
 
   renderSettingsAccounts();
   refreshMemoryStatsUI();
@@ -2231,9 +2323,11 @@ function activateAccount(id) {
   
   if (targetAcc) {
     targetAcc.lastAccessed = Date.now();
+    const sidebarLi = document.querySelector(`.account-item[data-id="${targetAcc.id}"]`);
     if (targetAcc.hibernated) {
       wakeWebview(id);
-    } else if (IS_TAURI && !activeNetworkScenario) {
+    }
+    if (IS_TAURI && !activeNetworkScenario) {
       syncNativeWebviewBounds();
       window.whatsnexusAPI.ensureAccountWebview(
         targetAcc.id,
@@ -2241,11 +2335,17 @@ function activateAccount(id) {
         !!targetAcc.dnd,
         getEffectiveThemeIsDark()
       ).then(() => {
+        if (sidebarLi) sidebarLi.classList.remove('is-waking');
         if (activeAccountId === targetAcc.id && !activeNetworkScenario) {
           window.whatsnexusAPI.showAccountWebview(targetAcc.id).catch(() => {});
         }
+        updateSidebarBadges();
         refreshMemoryStatsUI();
-      }).catch(() => {});
+      }).catch(() => {
+        if (sidebarLi) sidebarLi.classList.remove('is-waking');
+      });
+    } else if (sidebarLi) {
+      sidebarLi.classList.remove('is-waking');
     }
   }
 }
@@ -2265,6 +2365,7 @@ function promptDeleteAccount(id) {
       const accName = acc ? (acc.name || `${lang.default_account_name || 'Account'} ${acc.index || ''}`.trim()) : '';
       deleteMsg.innerText = accName ? `${baseMsg} ("${accName}")` : baseMsg;
     }
+    hideNativeWebviews();
     deleteModal.classList.remove('hidden');
   }
 }
@@ -2273,6 +2374,7 @@ function closeDeleteModal() {
   const deleteModal = document.getElementById('delete-account-modal');
   if (deleteModal) {
     deleteModal.classList.add('hidden');
+    restoreActiveNativeWebview();
   }
   accountIdPendingDelete = null;
 }
@@ -2506,6 +2608,7 @@ tabBtns.forEach(btn => {
     settingsPanels.forEach(p => p.classList.remove('active'));
     
     btn.classList.add('active');
+    if (btn.dataset.tab) lastSettingsTabId = btn.dataset.tab;
     const panel = document.getElementById(btn.dataset.tab);
     if (panel) panel.classList.add('active');
     if (btn.dataset.tab === 'tab-permissions') {
@@ -2536,8 +2639,10 @@ async function clearAccountCache(accountId, buttonEl) {
     if (wv && typeof wv.reloadIgnoringCache === 'function') {
       wv.reloadIgnoringCache();
     }
+    showToast('Caché de la cuenta limpiada', 'success');
   } catch (err) {
     console.error('Error executing hard reset of account cache:', err);
+    showToast('No se pudo limpiar la caché de la cuenta', 'error');
   } finally {
     setTimeout(() => {
       if (icon) icon.classList.remove('fa-spin');
@@ -2805,6 +2910,7 @@ function initCustomizationUI() {
         applySettings();
       }
       populateCustomizationInputs();
+      showToast('Tema personalizado restablecido', 'info');
     });
   }
 
@@ -2914,6 +3020,12 @@ if (hibernationTimeoutSelect) {
     settings.hibernationMinutes = Number.isFinite(val) ? val : DEFAULT_HIBERNATION_MINUTES;
     saveSettings();
     refreshMemoryStatsUI();
+    showToast(
+      settings.hibernationMinutes > 0
+        ? `Auto-hibernación configurada en ${settings.hibernationMinutes} min`
+        : 'Auto-hibernación desactivada',
+      'success'
+    );
   });
 }
 
@@ -3006,6 +3118,7 @@ if (permAllowAllBtn) {
     settings.permissions.screenShare = true;
     settings.permissions.screenShareAudio = true;
     saveSettings();
+    showToast('Todos los permisos habilitados', 'success');
   });
 }
 
@@ -3017,6 +3130,7 @@ if (permDenyAllBtn) {
     settings.permissions.screenShare = false;
     settings.permissions.screenShareAudio = false;
     saveSettings();
+    showToast('Todos los permisos revocados', 'info');
   });
 }
 
@@ -3222,16 +3336,102 @@ if (deleteAccountModal) {
 }
 
 document.addEventListener('keydown', (e) => {
+  const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
+  const isTypingField = tag === 'INPUT' || tag === 'TEXTAREA' || (e.target && e.target.isContentEditable);
+
   if (e.key === 'Escape') {
+    const openDropdowns = document.querySelectorAll('.custom-select-options.open');
+    if (openDropdowns.length > 0) {
+      openDropdowns.forEach(el => el.classList.remove('open'));
+      document.querySelectorAll('.custom-select-trigger.open').forEach(el => {
+        el.classList.remove('open');
+        el.setAttribute('aria-expanded', 'false');
+      });
+      return;
+    }
     if (gplModal && !gplModal.classList.contains('hidden')) {
       closeGplModal();
+      return;
     }
     if (deleteAccountModal && !deleteAccountModal.classList.contains('hidden')) {
       closeDeleteModal();
+      return;
     }
     const updateModal = document.getElementById('update-notification-modal');
     if (updateModal && !updateModal.classList.contains('hidden') && !isUpdateDownloading) {
       updateModal.classList.add('hidden');
+      restoreActiveNativeWebview();
+      return;
+    }
+    const anyOverlay =
+      (settingsView && !settingsView.classList.contains('hidden')) ||
+      (donationsView && !donationsView.classList.contains('hidden')) ||
+      (doomView && !doomView.classList.contains('hidden'));
+    if (anyOverlay) {
+      closeSettingsView();
+      closeDonationsView();
+      closeDoomView();
+      restoreActiveNativeWebview();
+      return;
+    }
+  }
+
+  if (isTypingField) return;
+
+  // Ctrl+1..9 or Alt+1..9: instant switch between enabled accounts
+  if ((e.ctrlKey || e.altKey) && !e.shiftKey && /^[1-9]$/.test(e.key)) {
+    const enabledAccounts = accounts.filter(a => a.enabled !== false);
+    const target = enabledAccounts[Number(e.key) - 1];
+    if (target) {
+      e.preventDefault();
+      activateAccount(target.id);
+    }
+    return;
+  }
+
+  // Ctrl+Tab / Ctrl+Shift+Tab: cycle enabled accounts smoothly
+  if (e.ctrlKey && e.key === 'Tab') {
+    const enabledAccounts = accounts.filter(a => a.enabled !== false);
+    if (enabledAccounts.length > 1) {
+      e.preventDefault();
+      const idx = enabledAccounts.findIndex(a => a.id === activeAccountId);
+      const nextIdx = e.shiftKey
+        ? (idx - 1 + enabledAccounts.length) % enabledAccounts.length
+        : (idx + 1) % enabledAccounts.length;
+      activateAccount(enabledAccounts[nextIdx].id);
+    }
+    return;
+  }
+
+  // Ctrl+,: toggle Settings view
+  if (e.ctrlKey && e.key === ',') {
+    e.preventDefault();
+    if (settingsView && !settingsView.classList.contains('hidden')) {
+      closeSettingsView();
+      restoreActiveNativeWebview();
+    } else {
+      openSettingsView();
+    }
+    return;
+  }
+
+  // Ctrl+Shift+H: hibernate active account immediately to reclaim RAM
+  if (e.ctrlKey && e.shiftKey && e.key.toUpperCase() === 'H' && activeAccountId) {
+    e.preventDefault();
+    window.hibernateAccountNow(activeAccountId);
+    return;
+  }
+
+  // Ctrl+R or F5: reload active account WebView when viewing chats
+  if (((e.ctrlKey && e.key.toLowerCase() === 'r') || e.key === 'F5') && activeAccountId) {
+    const inOverlay =
+      (settingsView && !settingsView.classList.contains('hidden')) ||
+      (donationsView && !donationsView.classList.contains('hidden')) ||
+      (doomView && !doomView.classList.contains('hidden'));
+    if (!inOverlay && IS_TAURI && window.whatsnexusAPI && window.whatsnexusAPI.reloadAccountWebview) {
+      e.preventDefault();
+      window.whatsnexusAPI.reloadAccountWebview(activeAccountId).catch(() => {});
+      showToast('Recargando cuenta activa...', 'info');
     }
   }
 });
@@ -3275,9 +3475,26 @@ function initAutoUpdater() {
     return fallback;
   }
 
+  function formatMb(bytes) {
+    if (!bytes || bytes <= 0) return '0 MB';
+    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  }
+
   function showUpdateModal(info) {
     if (!updateModal) return;
+    const effective = info || latestUpdateInfo || {};
     isUpdateDownloading = false;
+    const titleEl = document.getElementById('update-modal-title');
+    const descEl = document.getElementById('update-modal-desc');
+    if (titleEl) {
+      const baseTitle = getTranslation('update_modal_title', 'Nueva versión disponible');
+      titleEl.innerText = effective.version ? `${baseTitle} (v${effective.version})` : baseTitle;
+    }
+    if (descEl) {
+      const baseDesc = getTranslation('update_modal_desc', 'Hay una nueva versión de WhatsNexus disponible. Se descargará e instalará automáticamente sin perder tus cuentas ni tu caché.');
+      const sizeNote = effective.assetSize > 0 ? ` (${formatMb(effective.assetSize)})` : '';
+      descEl.innerText = `${baseDesc}${sizeNote}`;
+    }
     if (btnUpdateLater) btnUpdateLater.disabled = false;
     if (btnUpdateNow) {
       btnUpdateNow.disabled = false;
@@ -3452,26 +3669,42 @@ function initAutoUpdater() {
   }
 
   updater.onUpdateAvailable((info) => {
+    latestUpdateInfo = info || null;
+    hasAvailableUpdate = true;
+    if (settingsBtn) settingsBtn.classList.add('has-update');
     setButtonState('AVAILABLE', info);
+    if (info && info.silent) {
+      showToast(`Nueva versión v${info.version} disponible en Acerca de`, 'info');
+      return;
+    }
     showUpdateModal(info);
   });
 
   updater.onUpdateNotAvailable((info) => {
+    hasAvailableUpdate = false;
+    if (settingsBtn) settingsBtn.classList.remove('has-update');
     setButtonState('UP_TO_DATE', info);
+    showToast('Ya tienes la última versión de WhatsNexus', 'success');
   });
 
   updater.onDownloadProgress((progressObj) => {
     setButtonState('DOWNLOADING', progressObj);
     const percent = (progressObj && typeof progressObj.percent === 'number') ? Math.round(progressObj.percent) : 0;
+    const transferred = progressObj && progressObj.transferred ? Number(progressObj.transferred) : 0;
+    const total = progressObj && progressObj.total ? Number(progressObj.total) : 0;
     if (updateModalProgressFill) {
       updateModalProgressFill.style.width = `${percent}%`;
     }
     if (updateModalProgressPercent) {
       updateModalProgressPercent.innerText = `${percent}%`;
     }
+    if (updateModalProgressStatusText && total > 0) {
+      updateModalProgressStatusText.innerText = `${formatMb(transferred)} / ${formatMb(total)}`;
+    }
   });
 
   updater.onUpdateDownloaded((info) => {
+    try { saveAccounts(); } catch (_) {}
     setButtonState('DOWNLOADED', info);
     if (updateModalProgressFill) {
       updateModalProgressFill.style.width = '100%';
@@ -3480,10 +3713,10 @@ function initAutoUpdater() {
       updateModalProgressPercent.innerText = '100%';
     }
     if (updateModalProgressStatusText) {
-      updateModalProgressStatusText.innerText = getTranslation('update_modal_ready', 'Actualización lista. Reiniciando...');
+      updateModalProgressStatusText.innerText = getTranslation('update_modal_ready', 'Actualización lista. Instalando y reiniciando...');
     }
     if (btnUpdateNow) {
-      btnUpdateNow.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>${escapeHtml(getTranslation('update_modal_ready', 'Actualización lista. Reiniciando...'))}</span>`;
+      btnUpdateNow.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>${escapeHtml(getTranslation('update_modal_ready', 'Instalando y reiniciando...'))}</span>`;
     }
     setTimeout(() => {
       try {
@@ -3495,12 +3728,27 @@ function initAutoUpdater() {
       } catch (err) {
         console.error('[AutoUpdater] install error:', err);
       }
-    }, 800);
+    }, 650);
   });
+
+  if (typeof updater.onUpdateInstalling === 'function') {
+    updater.onUpdateInstalling(() => {
+      isUpdateDownloading = true;
+      if (updateModalProgressStatusText) {
+        updateModalProgressStatusText.innerText = 'Instalando actualización y reiniciando... Tus cuentas y caché se conservarán.';
+      }
+      if (btnUpdateNow) {
+        btnUpdateNow.disabled = true;
+        btnUpdateNow.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>Instalando...</span>`;
+      }
+    });
+  }
 
   updater.onError((err) => {
     setButtonState('ERROR', err);
     isUpdateDownloading = false;
+    const msg = (err && (err.message || err.error)) ? String(err.message || err.error) : 'Error al actualizar WhatsNexus';
+    showToast(msg, 'error');
     if (btnUpdateLater) btnUpdateLater.disabled = false;
     if (btnUpdateNow) {
       btnUpdateNow.disabled = false;
@@ -3510,6 +3758,13 @@ function initAutoUpdater() {
       updateModalProgressSection.style.display = 'none';
     }
   });
+
+  // Silent background update check 6 seconds after startup (non-blocking)
+  setTimeout(() => {
+    if (navigator.onLine && typeof updater.checkForUpdates === 'function') {
+      updater.checkForUpdates(true).catch(() => {});
+    }
+  }, 6000);
 }
 
 // ==========================================================================
@@ -4000,6 +4255,7 @@ if (btnSelectDownloadDir) {
           settings.downloadPath = chosen;
           saveSettings();
           if (downloadPathInput) downloadPathInput.value = chosen;
+          showToast('Carpeta de descargas actualizada', 'success');
         }
       } catch (err) {
         console.error('Error al seleccionar carpeta de descargas:', err);
@@ -4019,6 +4275,7 @@ if (btnResetDownloadDir) {
           settings.downloadPath = def;
           saveSettings();
           if (downloadPathInput) downloadPathInput.value = def;
+          showToast('Carpeta de descargas restablecida', 'info');
         }
       } catch (err) {
         console.error('Error al restablecer carpeta de descargas:', err);

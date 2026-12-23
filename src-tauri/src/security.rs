@@ -161,6 +161,27 @@ fn is_public_ip(ip: IpAddr) -> bool {
     }
 }
 
+/// Strictly allows only GitHub release/asset HTTPS URLs for OTA update downloads.
+pub fn is_safe_github_release_url(raw: &str) -> bool {
+    let parsed = match Url::parse(raw.trim()) {
+        Ok(u) => u,
+        Err(_) => return false,
+    };
+    if parsed.scheme() != "https" || !parsed.username().is_empty() || parsed.password().is_some() {
+        return false;
+    }
+    match parsed.host_str() {
+        Some(host) => {
+            let h = host.to_ascii_lowercase();
+            h == "github.com"
+                || h == "objects.githubusercontent.com"
+                || h == "release-assets.githubusercontent.com"
+                || h.ends_with(".githubusercontent.com")
+        }
+        None => false,
+    }
+}
+
 fn is_whatsapp_internal_host(host: &str) -> bool {
     let h = host.to_ascii_lowercase();
     h == "web.whatsapp.com" || h == "whatsapp.net" || h.ends_with(".whatsapp.net")
@@ -351,6 +372,17 @@ mod tests {
         assert_eq!(sanitize_id("persist:acc_123/foo"), "persist_acc_123_foo");
         assert_eq!(sanitize_id("acc-42_ok"), "acc-42_ok");
         assert_eq!(sanitize_id(""), "default");
+    }
+
+    #[test]
+    fn validates_github_release_urls() {
+        assert!(is_safe_github_release_url("https://github.com/Sentinel-Mexico/whatsnexus-dekstop-app/releases/download/v1.3.0/WhatsNexus_1.3.0_amd64.deb"));
+        assert!(is_safe_github_release_url("https://objects.githubusercontent.com/github-production-release-asset-123/file.deb"));
+        assert!(is_safe_github_release_url("https://release-assets.githubusercontent.com/asset/file.AppImage"));
+        assert!(!is_safe_github_release_url("http://github.com/Sentinel-Mexico/whatsnexus-dekstop-app/releases"));
+        assert!(!is_safe_github_release_url("https://user:pass@github.com/file.deb"));
+        assert!(!is_safe_github_release_url("https://evil.example.com/file.deb"));
+        assert!(!is_safe_github_release_url("https://github.com.evil.example/file.deb"));
     }
 
     #[test]

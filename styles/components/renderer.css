@@ -401,13 +401,15 @@ webview {
   overflow: hidden;
   visibility: visible;
   opacity: 1;
+  transform: translateY(0);
   pointer-events: auto;
-  transition: opacity 0.15s ease;
+  transition: opacity 200ms var(--motion-expressive), transform 200ms var(--motion-expressive);
 }
 
 .settings-view.hidden {
   visibility: hidden !important;
   opacity: 0 !important;
+  transform: translateY(6px);
   pointer-events: none !important;
   z-index: -1 !important;
 }
@@ -560,7 +562,12 @@ webview {
 
 .settings-panel.active {
   display: block;
-  animation: fadeIn 0.25s var(--motion-expressive);
+  animation: fadeSlideUp 220ms var(--motion-expressive);
+}
+
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .panel-header {
@@ -899,7 +906,12 @@ body.theme-light .custom-select-trigger:hover {
 .custom-select-options.open,
 .dropdown-menu.open {
   display: block;
-  animation: fadeIn 0.2s var(--motion-expressive);
+  animation: dropdownReveal 180ms var(--motion-expressive);
+}
+
+@keyframes dropdownReveal {
+  from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 .custom-select-options-list,
@@ -1762,13 +1774,15 @@ body.theme-light .permissions-notice-box {
   overflow: hidden;
   visibility: visible;
   opacity: 1;
+  transform: translateY(0);
   pointer-events: auto;
-  transition: opacity 0.15s ease;
+  transition: opacity 200ms var(--motion-expressive), transform 200ms var(--motion-expressive);
 }
 
 .donations-view.hidden {
   visibility: hidden !important;
   opacity: 0 !important;
+  transform: translateY(6px);
   pointer-events: none !important;
   z-index: -1 !important;
 }
@@ -2299,7 +2313,7 @@ body.theme-light .permissions-notice-box {
 }
 
 .app-modal-backdrop.hidden .app-modal-card {
-  transform: scale(0.94);
+  transform: scale(0.95) translateY(8px);
 }
 
 .app-modal-header {
@@ -2810,14 +2824,16 @@ body.theme-light .permissions-notice-box {
   overflow: hidden;
   visibility: visible;
   opacity: 1;
+  transform: translateY(0);
   pointer-events: auto;
-  transition: opacity 0.15s ease;
+  transition: opacity 200ms var(--motion-expressive), transform 200ms var(--motion-expressive);
 }
 
 .doom-view.hidden {
   display: none !important;
   visibility: hidden !important;
   opacity: 0 !important;
+  transform: translateY(6px);
   pointer-events: none !important;
   z-index: -1 !important;
 }
@@ -3077,5 +3093,195 @@ body.theme-light .permissions-notice-box {
 
   .settings-panels-container {
     padding: 24px 24px 44px;
+  }
+}
+
+/* ==========================================================================
+   Live Sidebar Badges, Update Dot, Wake Pulse & Toast Feedback
+   ========================================================================== */
+.account-item.is-hibernated .account-avatar {
+  opacity: 0.62;
+  filter: saturate(0.65);
+}
+
+.account-item.is-waking .account-avatar {
+  animation: wn-wake-pulse 900ms ease-in-out infinite;
+}
+
+@keyframes wn-wake-pulse {
+  0%, 100% {
+    opacity: 0.68;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.03);
+  }
+}
+
+.account-unread-badge,
+.account-dnd-badge,
+.account-hibernated-badge {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--shape-full);
+  border: 2px solid var(--bg-sidebar);
+  pointer-events: none;
+  z-index: 3;
+  animation: wn-badge-pop 200ms var(--motion-expressive);
+}
+
+.account-unread-badge {
+  top: -3px;
+  right: -3px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--text-on-accent, #ffffff);
+  background-color: var(--bg-active);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+.account-dnd-badge,
+.account-hibernated-badge {
+  bottom: -2px;
+  right: -2px;
+  width: 19px;
+  height: 19px;
+  font-size: 0.6rem;
+  background-color: var(--bg-hover);
+  color: var(--text-secondary);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+
+.account-dnd-badge {
+  color: #ef5350;
+}
+
+.account-unread-badge.hidden,
+.account-dnd-badge.hidden,
+.account-hibernated-badge.hidden {
+  display: none !important;
+}
+
+@keyframes wn-badge-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.55);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+#settings-btn.has-update::after {
+  content: '';
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 10px;
+  height: 10px;
+  border-radius: var(--shape-full);
+  background-color: var(--bg-active);
+  border: 2px solid var(--bg-sidebar);
+  animation: wn-update-dot 1.8s ease-in-out infinite;
+}
+
+@keyframes wn-update-dot {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.72;
+    transform: scale(1.22);
+  }
+}
+
+.app-toast-container {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 100050;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  pointer-events: none;
+  max-width: min(360px, calc(100% - 110px));
+}
+
+.app-toast {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: var(--shape-md);
+  background-color: var(--bg-sidebar);
+  border: 1px solid var(--border-color);
+  border-left: 4px solid var(--bg-active);
+  color: var(--text-primary);
+  font-size: 0.87rem;
+  font-weight: 500;
+  line-height: 1.4;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.38);
+  pointer-events: auto;
+  animation: wn-toast-in 220ms var(--motion-expressive) forwards;
+  transition: opacity 180ms var(--motion-expressive), transform 180ms var(--motion-expressive);
+}
+
+.app-toast.toast-success {
+  border-left-color: var(--bg-active);
+}
+
+.app-toast.toast-warning {
+  border-left-color: #d99b26;
+}
+
+.app-toast.toast-error {
+  border-left-color: #ef5350;
+}
+
+.app-toast i {
+  font-size: 1rem;
+  color: var(--bg-active);
+  flex-shrink: 0;
+}
+
+.app-toast.toast-warning i {
+  color: #d99b26;
+}
+
+.app-toast.toast-error i {
+  color: #ef5350;
+}
+
+.app-toast.is-leaving {
+  opacity: 0;
+  transform: translateY(8px) scale(0.97);
+}
+
+@keyframes wn-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

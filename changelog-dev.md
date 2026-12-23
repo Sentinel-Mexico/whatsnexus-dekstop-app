@@ -2,6 +2,24 @@
 
 This changelog records all granular updates, bug fixes, refactorings, and feature iterations developed on the `dev` branch. Each version bump in `package.json` is documented here as it happens.
 
+## [3.1.0] - 2026-12-23
+
+### Added & Improved (MINOR — Auto-Updater, Frameless Splash & UX Fluidity)
+- **Native In-App Automatic Updater (`src-tauri/src/updater.rs`, `security.rs`, `state.rs`, `commands.rs`, `tauri-bridge.js`, `renderer.js`):** Replaced the external browser redirect with full in-app OTA update lifecycle: SemVer comparison, OS/arch asset selection (`.deb` / `.AppImage` / `.rpm`, `.exe` / `.msi`, `.dmg`), HTTPS-only GitHub/githubusercontent redirect-validated streaming download into private `0700` `app_data_dir/updates/`, magic-byte header verification, throttled MB/% progress events, native installation (`pkexec dpkg -i`, `pkexec rpm -Uvh`, atomic AppImage swap, silent NSIS / passive MSI, macOS DMG open), and clean relaunch preserving all user accounts, settings, and WebView caches.
+- **Frameless Transparent Splash Loader (`lib.rs`, `commands.rs`, `splash.css`, `splash.html`, `splash.js`):** Enabled `transparent(true)`, `background_color(Color(0, 0, 0, 0))`, `shadow(false)`, and `skip_taskbar(true)` on Linux so the white frame disappears completely; applied `#151c17` initial background color to the main window/UI WebView to avoid white flashes; wired `splash_finished` for immediate idempotent transition; added GPU scale+fade entrance/exit transitions and progress shimmer; updated footer URL and sandbox status text.
+- **UX Fluidity, Automation & 60fps Micro-Interactions (`renderer.js`, `index.html`, `renderer.css`):**
+  - Added silent background update check 6s after startup with a pulsing update dot on the Settings button (`#settings-btn.has-update`) and direct navigation to **About** when clicked.
+  - Added sleek non-blocking toast feedback (`showToast`) across hibernation, cache cleanup, network/proxy, downloads, permissions, theme reset, and updater events.
+  - Added live sidebar account badges (unread count pill, DND bell-slash badge, hibernated moon badge + dimmed avatar, wake-pulse animation during resume).
+  - Added desktop keyboard shortcuts (`Ctrl/Alt+1..9`, `Ctrl+Tab` / `Ctrl+Shift+Tab`, `Ctrl+,`, `Ctrl+Shift+H`, `Ctrl+R` / `F5`, and smart `Escape` dismissal for dropdowns, modals, and overlays).
+  - Remembered last opened Settings tab during the session and ensured delete confirmation modal hides/restores native WebViews cleanly.
+  - Upgraded view, panel, dropdown, and modal animations to smooth GPU-composited `transform` + `opacity` transitions with global `@media (prefers-reduced-motion: reduce)` support.
+- **Verification Gate (`tests/verify-app.js`):** Added `updater.rs`, `whatsnexus.desktop.hbs`, and `postinst.sh` to required file checks; added unit tests for `is_safe_github_release_url`, `parse_semver`, `is_newer_version`, and `select_release_asset`.
+
+### Recent Commits
+- release(v3.0.2): fix WhatsApp internal links, profile avatars, Linux dock icon, and Settings spacing (f95b352)
+- v.3.0.2 fix: block internal WhatsApp iframe redirects, restore profile avatars, fix Linux app icon, and polish Settings UI (f509c5c)
+
 ## [3.0.2] - 2026-12-23
 
 ### Fixes & UI Polish (PATCH)

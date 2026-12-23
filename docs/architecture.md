@@ -7,7 +7,7 @@
 ```text
                                +-----------------------------+
                                |     Electron Main Process   |
-                               |        (src/main.js)        |
+                               |        (src/main-process/main.js)        |
                                +--------------+--------------+
                                               |
                    +--------------------------+--------------------------+
@@ -15,7 +15,7 @@
                    v                                                     v
       +------------------------+                           +------------------------+
       |      Splash Window     |                           |       Main Window      |
-      | (src/splash/splash.*)  |                           | (src/renderer/index.*) |
+      | (src/windows/splash/splash.*)  |                           | (src/renderer/index.*) |
       +------------------------+                           +-----------+------------+
                                                                        |
                                                 +----------------------+----------------------+
@@ -37,15 +37,15 @@
 
 ## 2. Process Responsibilities
 
-### 2.1 Main Process (`src/main.js`)
+### 2.1 Main Process (`src/main-process/main.js`)
 The main process acts as the supervisor for the entire operating system interface:
 - **Chromium Engine Flags & Security Hardening:** Sets early command-line optimization switches prior to process creation while preserving modern site isolation and IPC flooding safeguards. Enforces strict `contextIsolation: true`, `nodeIntegration: false`, and full process sandboxing (`sandbox: true`) across all application windows.
 - **Single Instance Enforcement:** Utilizes `app.requestSingleInstanceLock()` to prevent duplicate instances; subsequent execution attempts automatically refocus the existing primary window.
 - **Hardware & Session Permissions Management (Universal Deny-by-Default with Reactive Sync):** Controls hardware capability delegation across the default session and all partitioned guest sessions (`session.setPermissionRequestHandler` and `session.setPermissionCheckHandler`) under a strict **Deny-by-Default** security posture, permitting only explicitly user-granted permissions (`userData/permissions.json`) for Microphone, Camera, Location, Screen Sharing, and Notifications (plus clipboard access for media pasting), while proactively configuring all existing and newly created account partitions (`persist:acc_*`) and broadcasting updates reactively across all active WebContents in real time.
-- **Window Lifecycle & Strictly Timed 5-Second Splash Pipeline:**
-  1. Instantiates and immediately displays a transparent, frameless splash window loading `src/splash/splash.html` via `src/splash/splash-preload.js` upon `app.whenReady()`.
-  2. Concurrently instantiates the main application window in the background with `{ show: false }`, pre-warming the DOM via `src/preload-main.js`.
-  3. Enforces a strict 5000ms (`setTimeout`) timer that simultaneously destroys the splash window and reveals/focuses `mainWindow`, matching the 4.8s progress animation in `src/splash/splash.js`.
+- **Window Lifecycle & Strictly Timed 7.5-Second Splash Pipeline:**
+  1. Instantiates and immediately displays a transparent, frameless splash window loading `src/windows/splash/splash.html` via `src/preload/splash-preload.js` upon `app.whenReady()`.
+  2. Concurrently instantiates the main application window in the background with `{ show: false }`, pre-warming the DOM via `src/preload/preload-main.js`.
+  3. Enforces a strict 7500ms (`setTimeout`) timer that simultaneously destroys the splash window and reveals/focuses `mainWindow`, matching the 7.3s progress animation in `src/windows/splash/splash.js`.
 - **Account Data & Session Cache Management:**
   - Persists accounts configuration securely in `app.getPath('userData')/accounts.json` via dedicated IPC handlers (`get-accounts`, `save-accounts`, `delete-account-data`), ensuring reliable execution inside packaged `app.asar` environments.
   - Implements the `clear-account-cache` IPC channel executing `ses.clearCache()` and selective `ses.clearStorageData()`, purging corrupted network caches and service workers while preserving session credentials (cookies and IndexedDB).
@@ -59,35 +59,35 @@ The main process acts as the supervisor for the entire operating system interfac
 - **Strict Safe External Link Dispatch:** Handles `open-external` and `open-external-url` IPC invocations with strict validation: restricts protocols strictly to `http:` and `https:`, blocking loopback/private network destinations (`localhost`, `127.0.0.1`, `0.0.0.0`, `::1`) and URLs with embedded credentials (`user:pass@host`).
 - **System Downloads Management:** Intercepts `will-download` events on the default session and partitioned sessions (`persist:acc_*`), applying `item.setSavePath()` to automatically route incoming file downloads to the user-specified directory (or default `app.getPath('downloads')`).
 - **Native Chromium Spellchecking:** Manages multi-session spellchecking across `session.defaultSession` and all partitioned guest sessions (`persist:acc_*`) via `session.setSpellCheckerLanguages()`, mapping interface language codes to standardized BCP-47 identifiers (`en-US`, `zh-CN`, `hi`, `es`, `fr`, etc.) and delegating dictionary downloads entirely to Chromium's native background subsystem.
-- **Dynamic Async Locale Provisioning (`load-locale`):** Serves modular translation JSON files from `src/locales/` on demand to the renderer via asynchronous I/O (`fs.promises.readFile`) and caches parsed dictionaries in an in-memory `Map`, eliminating disk read overhead on repetitive language toggles.
+- **Dynamic Async Locale Provisioning (`load-locale`):** Serves modular translation JSON files from `locale/` on demand to the renderer via asynchronous I/O (`fs.promises.readFile`) and caches parsed dictionaries in an in-memory `Map`, eliminating disk read overhead on repetitive language toggles.
 - **Multi-Session Proxy Engine & Strict Isolation:** Dynamically provisions HTTP/SOCKS5 proxy rules or system proxy discovery across `session.defaultSession` and all partitioned sessions (`persist:acc_*`) via `session.setProxy()`. When Strict Proxy Isolation is enabled, local bypass rules are removed (`proxyBypassRules: ''`) to ensure no direct network connections evade the tunnel. Reverts to direct connections on demand (`{ mode: 'direct' }`).
 - **WebRTC IP Leak Mitigation:** Enforces `session.setWebRTCIPHandlingPolicy('disable-non-proxied-udp')` at the Chromium networking layer across all sessions when WebRTC protection is enabled, preventing local and public IP disclosures over non-proxied UDP.
 - **Real-Time System Diagnostics & Engine Introspection:** Exposes dynamic runtime parameters via IPC (`get-system-info`), sourcing live metrics directly from `app.getVersion()`, `process.versions` (Electron, Chromium, Node.js, V8), and Node's native `os` module (`os.type()`, `os.release()`, `os.arch()`).
 - **Cross-Platform Window Identity & High-Resolution Icons:**
-  - Explicitly assigns `APP_ICON_PATH` (`src/assets/img/icon.png`, 512x512 RGBA) to all `BrowserWindow` instances (`splashWindow` and `mainWindow`), ensuring consistent branding across Windows, macOS, and Linux desktop taskbars and docks.
+  - Explicitly assigns `APP_ICON_PATH` (`src/img/icon.png`, 512x512 RGBA) to all `BrowserWindow` instances (`splashWindow` and `mainWindow`), ensuring consistent branding across Windows, macOS, and Linux desktop taskbars and docks.
   - Registers `app.setAppUserModelId('com.sentinelstudio.whatsnexus')` for Windows environments to enforce proper taskbar process grouping and notification center attribution.
   - Assigns `app.dock.setIcon(APP_ICON_PATH)` dynamically on macOS runtimes within `app.whenReady()`.
 - **Dynamic Modular Theme Discovery & Security Auditing (`load-themes`):**
-  - Scans `src/themes/*.json` on startup with defensive multi-path resolution (`app.getAppPath()`, development root, unpacked resources) to guarantee reliable asset discovery inside packaged `app.asar` archives.
+  - Scans `styles/palettes/*.json` on startup with defensive multi-path resolution (`app.getAppPath()`, development root, unpacked resources) to guarantee reliable asset discovery inside packaged `app.asar` archives.
   - Enforces JSON schema validation and category access control, demoting unauthorized third-party themes attempting to claim internal Tier 1 (`own`) or Tier 2 (`custom`) categories to Tier 5 (`community`).
   - Provides a resilient dual-layer fail-safe (`FALLBACK_BASE_THEME`) ensuring the core WhatsNexus palette is always initialized even under filesystem anomalies.
 - **Automated OTA Update Engine:** Integrates `electron-updater` with `electron-log` targeting GitHub Releases (`Sentinel-Mexico/WhatsNexus-Dekstop`). Provides safe manual update verification, download progress streaming, and restart-and-install lifecycle control.
 
-### 2.2 Secure Preloads (`src/preload-main.js` & `src/splash/splash-preload.js`)
-- **Main Preload (`src/preload-main.js`):** Securely bridges IPC channels, platform diagnostics, webview preload paths, native notification dispatchers, download folder selectors, spellchecker configuration, network/proxy/WebRTC settings, system info introspection (`getSystemInfo`), locale loading (`loadLocale`), auto-updater commands (`window.electronAPI.updater`), and external browser link dispatchers to `window.electronAPI` via `contextBridge.exposeInMainWorld()`, fortified for Chromium sandbox execution.
-- **Splash Preload (`src/splash/splash-preload.js`):** Exposes `window.splashAPI` for querying SemVer application versions and signaling transition completion.
+### 2.2 Secure Preloads (`src/preload/preload-main.js` & `src/preload/splash-preload.js`)
+- **Main Preload (`src/preload/preload-main.js`):** Securely bridges IPC channels, platform diagnostics, webview preload paths, native notification dispatchers, download folder selectors, spellchecker configuration, network/proxy/WebRTC settings, system info introspection (`getSystemInfo`), locale loading (`loadLocale`), auto-updater commands (`window.electronAPI.updater`), and external browser link dispatchers to `window.electronAPI` via `contextBridge.exposeInMainWorld()`, fortified for Chromium sandbox execution.
+- **Splash Preload (`src/preload/splash-preload.js`):** Exposes `window.splashAPI` for querying SemVer application versions and signaling transition completion.
 
 ### 2.3 Main Renderer (`src/renderer/`)
 The primary UI layer consists of vanilla HTML5, CSS3, and modern JavaScript:
 - **Design System & Typography:** Official typography using Google Fonts Poppins with preconnect directives, plus dedicated local font stacks (`src/assets/fonts/`) for constructed languages (Tengwar Telcontar for Elvish and Klingon pIqaD).
-- **Curated Theme Engine & Customization Studio:** 16 curated color palettes modularized into standalone JSON definitions (`src/themes/*.json`) across 4 structured categories (Own, Custom, Messaging, and Pop Culture: WhatsNexus, Alto Contraste, Bosque, Cyber-Nexus, Dracula, Nord, Retro, Steampunk, Messenger, Signal, Telegram, WhatsApp, Doom, Star Trek, Star Wars, Vóxel) with synchronized Light/Dark variations, dynamic switch labels, and an interactive Customization Studio ("Personalización") enabling live CSS variable tuning.
+- **Curated Theme Engine & Customization Studio:** 16 curated color palettes modularized into standalone JSON definitions (`styles/palettes/*.json`) across 4 structured categories (Own, Custom, Messaging, and Pop Culture: WhatsNexus, Alto Contraste, Bosque, Cyber-Nexus, Dracula, Nord, Retro, Steampunk, Messenger, Signal, Telegram, WhatsApp, Doom, Star Trek, Star Wars, Vóxel) with synchronized Light/Dark variations, dynamic switch labels, and an interactive Customization Studio ("Personalización") enabling live CSS variable tuning.
 - **Universal Custom Dropdown Engine:** Clean, centralized dropdown manager (`initCustomDropdown`) with outside-click tracking, automatic scroll-to-selected, and customizable option render callbacks (`renderOption`) to support specialized typography for constructed languages (Tengwar and Klingon) alongside standard ISO languages.
 - **Sidebar Controller:** Manages the active visual state between accounts, Add Account modal/action, Bug Report dispatcher, Donations view (`#donate-btn`), and Settings view with a unified, floating tooltip system aligned 8px from the sidebar.
 - **Full-Window Workspace:** Houses WhatsApp Web guest containers, an `#empty-state` placeholder, `#settings-view`, and `#donations-view`.
 - **Donations Module:** Renders a responsive CSS grid of support platforms (GitHub Sponsors, PayPal) with external navigation safeguards powered by safe IPC invokes (`openExternalUrl`).
 - **Session Manager:** Manages account metadata persistence in `localStorage` and `app.getPath('userData')/accounts.json`, orchestrates dynamic creation/removal of `<webview>` elements, and executes the 20-minute idle hibernation cycle.
 - **Zero-Mute Multimedia Audio Pipeline:** Dispatches notification preferences without ever muting `webContents`, ensuring voice notes and chat videos play continuously. Configured with `--autoplay-policy=no-user-gesture-required`.
-- **Modular Internationalization (i18n):** Translates the interface dynamically across 55 global languages using a lazy-loading architecture with in-memory `Map` caching from `src/locales/*.json`. Only the active locale and the `en.json` fallback are retained in memory, drastically optimizing RAM footprint.
+- **Modular Internationalization (i18n):** Translates the interface dynamically across 55 global languages using a lazy-loading architecture with in-memory `Map` caching from `locale/*.json`. Only the active locale and the `en.json` fallback are retained in memory, drastically optimizing RAM footprint.
 - **Bifurcated Offline Protections, DinoGame Module & Dynamic Offline Duration Counter:**
   - Scoped strictly to `#webview-container` (`z-index: 20`), guaranteeing that the lateral sidebar (`<aside class="sidebar">`) and full-window native views (`#settings-view`, `#donations-view`, `#doom-view`) remain 100% accessible and functional even without Internet connectivity. Automatically hides guest `<webview>` elements (`visibility: hidden`) while active to prevent Linux rendering occlusion.
   - **Escenario A (Pérdida en caliente durante el uso):** Passive wait state. Displays "Sin conexión a internet" with a non-clickable status badge ("Buscando señal...") and top radar spinner. Strictly hides the "Volver a escanear" button. Upon reconnection via active Node.js background polling (every 6 seconds), silently dismisses the overlay and destroys minigame instances without reloading the `<webview>` instances, preserving user drafts and open chat states.
@@ -95,7 +95,7 @@ The primary UI layer consists of vanilla HTML5, CSS3, and modern JavaScript:
   - **Modular T-Rex Runner (`src/renderer/dino-game.js`):** Independent, clean OOP minigame module loaded lazily on demand. Features 300px vertical canvas height (`groundY = 260px`), dynamic theme color token extraction, 3-tier aerial Pterodactyls (low, mid, high altitudes), strict keyboard controls (`ArrowUp` to jump, `ArrowDown` to duck with 24px reduced hitbox and crawl sprite), audio beeps, score persistence, and a strict `destruir()` lifecycle hook that cancels animation frames and removes window listeners to eliminate memory/CPU leaks upon reconnection.
   - **Dynamic Offline Duration Timer:** Centered below the minigame canvas, reactively formats elapsed downtime every second (`Estamos sin conexión desde hace {tiempo} {medición}.`) across seconds, minutes, hours, and days, resolving strictly through all 55 i18n locale dictionaries without hardcoding.
 
-### 2.4 Guest Preload Script (`src/preload.js`)
+### 2.4 Guest Preload Script (`src/preload/preload.js`)
 Injected directly into each WhatsApp Web `<webview>` tag:
 - **Profile Avatar Extraction & Observer Optimization:** Monitors WhatsApp Web DOM using a `MutationObserver` to retrieve the user's active profile picture (filtering out Meta AI icons/buttons) and passes it back to the host via `ipcRenderer.sendToHost('profile-picture-updated', avatarUrl)`. The fallback `setInterval` polling is immediately terminated once the `MutationObserver` activates, eliminating redundant background CPU cycles.
 - **Notification Privacy & DND Interception:** Wraps the native `window.Notification` and `ServiceWorkerRegistration.prototype.showNotification` APIs inside the guest page to enforce privacy presets ("Nombre oculto", "Mensaje oculto", branding fallback), account-specific Do Not Disturb (DND) full suppression, and dynamic circular avatar clipping.
@@ -152,7 +152,7 @@ All preferences defined across the Settings panels (**Cuentas**, **Apariencia**,
 WhatsNexus features a decoupled, modular design token architecture that replaces static stylesheets with dynamically scanned JSON schemas and an interactive real-time Customization Studio.
 
 ```text
-  src/themes/*.json (16 Built-in Schemas)
+  styles/palettes/*.json (16 Built-in Schemas)
           │
           ▼
   Main Process (load-themes IPC + ASAR multi-path resolver + Tier access control)
@@ -174,14 +174,14 @@ WhatsNexus features a decoupled, modular design token architecture that replaces
           Derived Semantic Tokens propagated to modals, sidebars, and webview guests
 ```
 
-### 5.1 Modular Theme Schemas (`src/themes/*.json`)
+### 5.1 Modular Theme Schemas (`styles/palettes/*.json`)
 Each color scheme is defined in an isolated JSON schema declaring metadata and mode tokens:
-- **Metadata:** `id`, `nameKey` (localized key from `src/locales/`), `category` (`own`, `custom`, `messaging`, `pop_culture`), `builtin: true`, and dynamic mode `labels` (e.g., "Overworld" / "Nether/End" for Vóxel; "Jedi" / "Sith" for Star Wars; "Día" / "Noche" for High Contrast).
+- **Metadata:** `id`, `nameKey` (localized key from `locale/`), `category` (`own`, `custom`, `messaging`, `pop_culture`), `builtin: true`, and dynamic mode `labels` (e.g., "Overworld" / "Nether/End" for Vóxel; "Jedi" / "Sith" for Star Wars; "Día" / "Noche" for High Contrast).
 - **Token Trees (`modes.light` and `modes.dark`):** Defines base background surfaces (`--bg-primary`, `--bg-sidebar`, `--bg-hover`, `--bg-modal`, `--whatsapp-bg`), typography and borders (`--text-primary`, `--text-secondary`, `--border-color`, `--text-on-accent`), and action accents (`--bg-active`, `--accent-hover`, `--accent-secondary`, `--accent-terracotta`, `--accent-crimson`).
 - **Security & Categorization:** The main process audits loaded schemas. External or third-party additions attempting to inject into Tier 1 (`own`) or Tier 2 (`custom`) without presence in `OFFICIAL_THEME_IDS` are defensively demoted to Tier 5 (`community`).
 
 ### 5.2 Dynamic Startup Discovery & Fail-Safe Pipeline
-- **ASAR & Unpacked Path Resolution:** The `load-themes` IPC handler in `src/main.js` scans candidate directories (`path.join(app.getAppPath(), 'src', 'themes')`, `path.join(__dirname, 'themes')`, and development roots), bypassing virtual filesystem limitations inside packaged `app.asar`.
+- **ASAR & Unpacked Path Resolution:** The `load-themes` IPC handler in `src/main-process/main.js` scans candidate directories (`path.join(app.getAppPath(), 'src', 'themes')`, `path.join(__dirname, 'themes')`, and development roots), bypassing virtual filesystem limitations inside packaged `app.asar`.
 - **Built-in Fail-Safe (`FALLBACK_BASE_THEME`):** If the filesystem is damaged or inaccessible, a hardcoded fallback definition of the WhatsNexus brand palette is returned to ensure the UI renders without errors.
 
 ### 5.3 Interactive Customization Studio (`#tab-customizer`)

@@ -2,10 +2,12 @@
   "name": "whatsnexus",
   "version": "2.5.0",
   "description": "Multi-account WhatsApp Web client using Electron",
-  "main": "src/main.js",
+  "main": "src/main-process/main.js",
   "scripts": {
     "start": "electron .",
     "build": "electron-builder --publish never",
+    "test": "node tests/verify-app.js",
+    "optimize:media": "node scripts/convert-images-webp.mjs && node scripts/convert-videos-webm.mjs",
     "download-doom": "node scripts/download-doom.js",
     "postinstall": "node scripts/download-doom.js"
   },
@@ -18,12 +20,14 @@
     "appId": "com.sentinelstudio.whatsnexus",
     "productName": "WhatsNexus",
     "artifactName": "whatsnexus-${version}-${os}-${arch}.${ext}",
-    "icon": "src/assets/img/icon.png",
+    "icon": "build/icon.png",
     "afterAllArtifactBuild": "scripts/generate-msix.js",
     "files": [
       "src/**/*",
-      "src/assets/**/*",
-      "src/themes/**/*",
+      "locale/**/*",
+      "styles/**/*",
+      "public/**/*",
+      "build/**/*",
       "package.json"
     ],
     "linux": {
@@ -129,7 +133,8 @@
   "devDependencies": {
     "@electron/packager": "^20.3.0",
     "electron": "^43.8.3",
-    "electron-builder": "^26.15.3"
+    "electron-builder": "^26.15.3",
+    "sharp": "^0.35.6"
   },
   "allowScripts": {
     "electron@43.8.3": true,

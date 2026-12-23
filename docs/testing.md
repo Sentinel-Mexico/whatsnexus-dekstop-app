@@ -6,10 +6,10 @@ Because WhatsNexus utilizes native Node.js and modern ES modules in the renderer
 
 ```bash
 # Verify all primary JavaScript files
-node -c src/main.js
-node -c src/preload-main.js
+node -c src/main-process/main.js
+node -c src/preload/preload-main.js
 node -c src/renderer/renderer.js
-node -c src/preload.js
+node -c src/preload/preload.js
 node -c scripts/download-doom.js
 ```
 
@@ -20,7 +20,7 @@ To ensure zero missing or broken translation JSON files across all 55 supported 
 node -e "
 const fs = require('fs');
 const path = require('path');
-const localesDir = 'src/locales';
+const localesDir = 'locale';
 const files = fs.readdirSync(localesDir).filter(f => f.endsWith('.json'));
 console.log('Testing', files.length, 'locale files...');
 const en = JSON.parse(fs.readFileSync(path.join(localesDir, 'en.json'), 'utf-8'));
@@ -43,13 +43,13 @@ if (errors === 0) console.log('All 55 locale files parsed successfully!');
 ```
 
 ### 1.2 Modular Theme Schemas Integrity Test
-To verify the structural integrity, JSON validity, and token completeness of all 16 modular themes in `src/themes/`, run:
+To verify the structural integrity, JSON validity, and token completeness of all 16 modular themes in `styles/palettes/`, run:
 
 ```bash
 node -e "
 const fs = require('fs');
 const path = require('path');
-const themesDir = 'src/themes';
+const themesDir = 'styles/palettes';
 const files = fs.readdirSync(themesDir).filter(f => f.endsWith('.json'));
 console.log('Testing', files.length, 'theme files...');
 let errors = 0;
@@ -89,7 +89,7 @@ Before cutting any release candidate, run through the following test matrices:
 - [ ] **RAM Verification**: Monitor system task manager (`htop` or `ps aux`); verify memory decreases significantly after hibernation.
 - [ ] **Wakeup**: Clicking "Wake Up" or selecting the tab immediately reconstructs the webview and reconnects to WhatsApp.
 - [ ] **Zero Disk Avatars**: Verify notification avatar dispatch does not create temporary `avatar_notif_*.png` files in `userData`.
-- [ ] **Preload Observer**: Verify the fallback `setInterval` in `src/preload.js` terminates once the `MutationObserver` triggers.
+- [ ] **Preload Observer**: Verify the fallback `setInterval` in `src/preload/preload.js` terminates once the `MutationObserver` triggers.
 
 ### 2.3 Full-Window Settings View & Appearance
 - [ ] **Opening Settings**: Clicking the settings gear in the sidebar opens the settings dashboard across 100% of the content area.

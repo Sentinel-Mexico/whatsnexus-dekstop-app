@@ -1,0 +1,111 @@
+{
+  "status": "discovered",
+  "ground_truth_source": "package.json",
+  "target_version": "2.5.0",
+  "base_version": null,
+  "updated_at": "2026-12-23T03:35:46Z",
+  "count": 9,
+  "tracked_files": [
+    "README.es.md",
+    "README.fr.md",
+    "README.md",
+    "README.ru.md",
+    "README.zh.md",
+    "package.json",
+    "public/version.txt",
+    "src/preload/preload-main.js",
+    "version.txt"
+  ],
+  "details": [
+    {
+      "path": "README.es.md",
+      "categories": [
+        "exact_version_token"
+      ],
+      "detected_versions": [
+        "2.5.0"
+      ],
+      "in_sync": true
+    },
+    {
+      "path": "README.fr.md",
+      "categories": [
+        "exact_version_token"
+      ],
+      "detected_versions": [
+        "2.5.0"
+      ],
+      "in_sync": true
+    },
+    {
+      "path": "README.md",
+      "categories": [
+        "exact_version_token"
+      ],
+      "detected_versions": [
+        "2.5.0"
+      ],
+      "in_sync": true
+    },
+    {
+      "path": "README.ru.md",
+      "categories": [
+        "exact_version_token"
+      ],
+      "detected_versions": [
+        "2.5.0"
+      ],
+      "in_sync": true
+    },
+    {
+      "path": "README.zh.md",
+      "categories": [
+        "exact_version_token"
+      ],
+      "detected_versions": [
+        "2.5.0"
+      ],
+      "in_sync": true
+    },
+    {
+      "path": "package.json",
+      "categories": [
+        "json_version"
+      ],
+      "detected_versions": [
+        "2.5.0"
+      ],
+      "in_sync": true
+    },
+    {
+      "path": "public/version.txt",
+      "categories": [
+        "dedicated_plaintext"
+      ],
+      "detected_versions": [
+        "2.5.0"
+      ],
+      "in_sync": true
+    },
+    {
+      "path": "src/preload/preload-main.js",
+      "categories": [
+        "exact_version_token"
+      ],
+      "detected_versions": [
+        "2.5.0"
+      ],
+      "in_sync": true
+    },
+    {
+      "path": "version.txt",
+      "categories": [
+        "dedicated_plaintext"
+      ],
+      "detected_versions": [
+        "2.5.0"
+      ],
+      "in_sync": true
+    }
+  ]
+}

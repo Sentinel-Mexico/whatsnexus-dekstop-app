@@ -41,7 +41,7 @@ For local testing or standalone compilation, `@electron/packager` can be used:
 
 ```bash
 # Linux
-npx electron-packager . WhatsNexus --platform=linux --arch=x64 --out=dist/ --overwrite --icon=src/assets/img/icon.png
+npx electron-packager . WhatsNexus --platform=linux --arch=x64 --out=dist/ --overwrite --icon=src/img/icon.png
 
 # Windows
 npx electron-packager . WhatsNexus --platform=win32 --arch=x64 --out=dist/ --overwrite --icon=src/assets/icon.ico
@@ -58,13 +58,13 @@ Before tagging or releasing any update:
 
 1. **Verify Code Syntax & Integrity:**
    ```bash
-   node -c src/main.js
-   node -c src/preload-main.js
+   node -c src/main-process/main.js
+   node -c src/preload/preload-main.js
    node -c src/renderer/renderer.js
-   node -c src/preload.js
+   node -c src/preload/preload.js
    node -c scripts/download-doom.js
    # Validate all 16 modular theme JSON schemas
-   node -e "const fs = require('fs'), path = require('path'); const d = 'src/themes'; fs.readdirSync(d).filter(f => f.endsWith('.json')).forEach(f => { const t = JSON.parse(fs.readFileSync(path.join(d, f), 'utf-8')); if (!t.id || !t.nameKey || !t.category || !t.modes) throw new Error('Invalid theme: ' + f); }); console.log('Themes OK');"
+   node -e "const fs = require('fs'), path = require('path'); const d = 'styles/palettes'; fs.readdirSync(d).filter(f => f.endsWith('.json')).forEach(f => { const t = JSON.parse(fs.readFileSync(path.join(d, f), 'utf-8')); if (!t.id || !t.nameKey || !t.category || !t.modes) throw new Error('Invalid theme: ' + f); }); console.log('Themes OK');"
    ```
 2. **Synchronize Offline Freedoom Assets:**
    ```bash
@@ -80,5 +80,5 @@ Before tagging or releasing any update:
    - Review root `README.md` and all documentation in `/docs` to ensure 100% agreement with the latest codebase state before merging into `main`.
 6. **Git Commit & Push:**
    - Commit message: `"v.<VERSION> <type>: <summary>"`.
-   - Push to `origin/Dev` during ongoing development.
+   - Push to `origin/dev` during ongoing development.
    - Merge/push to `origin/main` for production releases.

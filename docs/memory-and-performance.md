@@ -48,7 +48,7 @@ To guarantee zero-flicker tab switching and preserve GPU rasterization integrity
 
 ## 4. Chromium Engine Optimization Switches
 
-Configured in `src/main.js` before the Electron `app` is ready:
+Configured in `src/main-process/main.js` before the Electron `app` is ready:
 
 ```javascript
 // Enable background timer throttling and occlusion-based wake-up throttling
@@ -69,13 +69,13 @@ app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 
 ## 5. Debounced Preload Observers & Fallback Polling Cancellation
 
-In `src/preload.js`, DOM mutation observers that monitor for profile picture updates and unread chat indicators are debounced using timer thresholds (2500ms) and restricted specifically to `#app` or `#side` container nodes rather than unbounded `document.body` observations. When tabs are in the background, observer callbacks are bypassed (`isTabActive === false`), and a hard 60-second self-termination timer automatically deallocates the observer once profile initialization is complete.
+In `src/preload/preload.js`, DOM mutation observers that monitor for profile picture updates and unread chat indicators are debounced using timer thresholds (2500ms) and restricted specifically to `#app` or `#side` container nodes rather than unbounded `document.body` observations. When tabs are in the background, observer callbacks are bypassed (`isTabActive === false`), and a hard 60-second self-termination timer automatically deallocates the observer once profile initialization is complete.
 
 ---
 
 ## 6. Asynchronous Locale I/O & In-Memory Map Caching
 
-The `load-locale` IPC handler in `src/main.js` employs non-blocking asynchronous file I/O (`fs.promises.readFile` and `fs.promises.access`) paired with an in-memory `Map` cache (`localeCache`). 
+The `load-locale` IPC handler in `src/main-process/main.js` employs non-blocking asynchronous file I/O (`fs.promises.readFile` and `fs.promises.access`) paired with an in-memory `Map` cache (`localeCache`). 
 
 When switching languages, parsed locale dictionaries are retained in memory. Subsequent lookups or language resets resolve synchronously from RAM with zero disk I/O, reducing locale load latency to sub-millisecond speeds and preventing disk thrashing across 55 supported languages.
 

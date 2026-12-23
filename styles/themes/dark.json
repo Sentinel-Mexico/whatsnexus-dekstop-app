@@ -1,0 +1,37 @@
+{
+  "id": "dark",
+  "name_es": "Modo Oscuro (WhatsNexus Official)",
+  "name_en": "Dark Mode (WhatsNexus Official)",
+  "mode": "dark",
+  "tokens": {
+    "surface": {
+      "background": "#151c17",
+      "elevated": "#2b3b31",
+      "card": "#1e2922",
+      "overlay": "rgba(18, 26, 20, 0.85)"
+    },
+    "ink": {
+      "primary": "#edf4ef",
+      "secondary": "#9cb0a2",
+      "muted": "#7d9685",
+      "inverse": "#151c17"
+    },
+    "accent": {
+      "primary": "#4c9e5f",
+      "primary_hover": "#3d834e",
+      "secondary": "#6e9e4c",
+      "focus_ring": "rgba(76, 158, 95, 0.45)"
+    },
+    "border": {
+      "subtle": "#243129",
+      "default": "#2d3d33",
+      "strong": "#3f5648"
+    },
+    "status": {
+      "success": "#4c9e5f",
+      "warning": "#9e624c",
+      "danger": "#9e4c53",
+      "info": "#6e9e4c"
+    }
+  }
+}

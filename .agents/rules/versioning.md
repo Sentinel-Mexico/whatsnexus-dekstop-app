@@ -26,7 +26,7 @@ The version string across the following 4 files must always maintain 100% parity
 ## 3. Commit & Push Cycle
 - **Commit Prefix Format:** `"v.<VERSION> <type>: <summary>"` (e.g., `"v.2.0.2 fix: assign explicit high-res icon to all windows"`).
 - **Allowed Types:** `feat`, `fix`, `refactor`, `perf`, `docs`, `style`, `test`, `chore`.
-- **Single Push Cycle (Global Invariant 2):** Exactly one push cycle per completed task or user prompt. Incremental micro-pushes during intermediate code edits are strictly prohibited. The push is executed strictly to `origin/Dev`.
+- **Single Push Cycle (Global Invariant 2):** Exactly one push cycle per completed task or user prompt. Incremental micro-pushes during intermediate code edits are strictly prohibited. The push is executed strictly to `origin/dev`.
 
 ---
 

@@ -1,0 +1,5 @@
+@layer components {
+  .input-field { width: 100%; max-width: 100%; padding: var(--space-sm) var(--space-md); min-height: 2.5rem; background-color: var(--surface-elevated); color: var(--ink-primary); border: var(--border-width-hairline) solid var(--border-default); border-radius: var(--radius-md); font-size: var(--font-size-base); field-sizing: content; }
+  .input-field:focus-visible { outline: none; border-color: var(--accent-primary); box-shadow: 0 0 0 3px var(--accent-focus-ring); }
+  .input-field:user-invalid { border-color: var(--status-danger); }
+}

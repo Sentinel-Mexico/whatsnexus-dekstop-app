@@ -1,4 +1,4 @@
-// Fallback if running outside Electron (src/preload-main.js exposes window.electronAPI)
+// Fallback if running outside Electron (src/preload/preload-main.js exposes window.electronAPI)
 if (typeof window.electronAPI === 'undefined') {
   window.electronAPI = {
     appInfo: { version: '', appVersion: '', platform: 'linux', arch: 'x64', electronVersion: 'N/A', chromeVersion: 'N/A' },
@@ -241,7 +241,7 @@ async function fetchLocaleJson(langCode) {
   const candidates = [code, code.toLowerCase(), baseCode];
   for (const c of candidates) {
     try {
-      const res = await fetch(`../locales/${c}.json`);
+      const res = await fetch(`../../locale/${c}.json`);
       if (res.ok) {
         const json = await res.json();
         if (json && typeof json === 'object' && Object.keys(json).length > 0) {
@@ -249,7 +249,7 @@ async function fetchLocaleJson(langCode) {
         }
       }
     } catch (fetchErr) {
-      console.error(`[fetchLocaleJson Fetch Error]: Falló la lectura de "../locales/${c}.json":`, fetchErr);
+      console.error(`[fetchLocaleJson Fetch Error]: Falló la lectura de "../../locale/${c}.json":`, fetchErr);
     }
   }
 

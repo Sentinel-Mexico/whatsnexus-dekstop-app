@@ -1,0 +1,429 @@
+{
+  "schema_version": "1.0.0",
+  "forbidden_display_fonts": [
+    "Instrument Serif",
+    "Inter",
+    "Roboto",
+    "Open Sans",
+    "Poppins",
+    "Lato",
+    "Playfair Display",
+    "system-ui"
+  ],
+  "archetypes": [
+    {
+      "archetype_id": "swiss-editorial-grid",
+      "name": "Swiss Editorial Grid",
+      "kinds": ["software", "service", "product"],
+      "inspiration": "Grillas suizas de Vignelli + sistema editorial Linear/Stripe Docs",
+      "default_theme": "light",
+      "hero_posture": "split",
+      "surface_finish": "Papel frío satinado de alta densidad con filetes tipográficos precisos",
+      "signature_detail": "Numeración tabular alineada a retícula de 12 columnas y filetes de 1px",
+      "palette_oklch": {
+        "--surface-paper": "light-dark(oklch(0.975 0.006 245), oklch(0.165 0.014 250))",
+        "--surface-elevated": "light-dark(oklch(0.992 0.005 245), oklch(0.215 0.016 250))",
+        "--ink-primary": "light-dark(oklch(0.195 0.018 255), oklch(0.945 0.008 245))",
+        "--ink-muted": "light-dark(oklch(0.465 0.016 252), oklch(0.715 0.012 248))",
+        "--accent-primary": "light-dark(oklch(0.515 0.195 28), oklch(0.675 0.175 28))",
+        "--border-hairline": "color-mix(in oklch, var(--ink-primary) 14%, var(--surface-paper))"
+      },
+      "typography": {
+        "--font-display": "'Space Grotesk', 'Helvetica Neue', sans-serif",
+        "--font-body": "'Plus Jakarta Sans', 'Segoe UI', sans-serif",
+        "--font-mono": "'JetBrains Mono', ui-monospace, monospace"
+      }
+    },
+    {
+      "archetype_id": "precision-instrument-console",
+      "name": "Precision Instrument Console",
+      "kinds": ["software", "tech", "gaming"],
+      "inspiration": "Instrumentación Teenage Engineering + consola Vercel/Raycast",
+      "default_theme": "dark",
+      "hero_posture": "product-anchor",
+      "surface_finish": "Aluminio anodizado carbón con biseles micro-fresados",
+      "signature_detail": "Controles HTML interactivos vivos dentro del Hero sin marcos decorativos",
+      "palette_oklch": {
+        "--surface-paper": "light-dark(oklch(0.945 0.008 240), oklch(0.155 0.012 245))",
+        "--surface-elevated": "light-dark(oklch(0.985 0.006 240), oklch(0.205 0.015 245))",
+        "--ink-primary": "light-dark(oklch(0.185 0.015 245), oklch(0.935 0.010 230))",
+        "--ink-muted": "light-dark(oklch(0.455 0.014 240), oklch(0.705 0.015 235))",
+        "--accent-primary": "light-dark(oklch(0.585 0.195 42), oklch(0.715 0.185 45))",
+        "--border-hairline": "color-mix(in oklch, var(--ink-primary) 16%, var(--surface-paper))"
+      },
+      "typography": {
+        "--font-display": "'Syne', 'Arial Narrow', sans-serif",
+        "--font-body": "'DM Sans', 'Liberation Sans', sans-serif",
+        "--font-mono": "'IBM Plex Mono', ui-monospace, monospace"
+      }
+    },
+    {
+      "archetype_id": "tactile-hardware-lab",
+      "name": "Tactile Hardware Lab",
+      "kinds": ["tech", "product", "software"],
+      "inspiration": "Estética Braun/Dieter Rams + catálogo industrial Analogue/Nothing",
+      "default_theme": "light",
+      "hero_posture": "ledge",
+      "surface_finish": "Polímero mate técnico gris mineral con acentos de interruptor naranja",
+      "signature_detail": "Repisa inferior de especificaciones técnicas con proporciones industriales",
+      "palette_oklch": {
+        "--surface-paper": "light-dark(oklch(0.938 0.007 220), oklch(0.180 0.010 225))",
+        "--surface-elevated": "light-dark(oklch(0.978 0.005 220), oklch(0.235 0.012 225))",
+        "--ink-primary": "light-dark(oklch(0.205 0.014 230), oklch(0.940 0.008 220))",
+        "--ink-muted": "light-dark(oklch(0.475 0.012 225), oklch(0.720 0.010 220))",
+        "--accent-primary": "light-dark(oklch(0.565 0.205 34), oklch(0.685 0.190 36))",
+        "--border-hairline": "color-mix(in oklch, var(--ink-primary) 18%, var(--surface-paper))"
+      },
+      "typography": {
+        "--font-display": "'Bricolage Grotesque', 'Trebuchet MS', sans-serif",
+        "--font-body": "'Work Sans', 'DejaVu Sans', sans-serif",
+        "--font-mono": "'Fira Code', ui-monospace, monospace"
+      }
+    },
+    {
+      "archetype_id": "nordic-botanical-monograph",
+      "name": "Nordic Botanical Monograph",
+      "kinds": ["place", "product", "service"],
+      "inspiration": "Herbario escandinavo en papel verjurado + estética Aesop/Kinfolk",
+      "default_theme": "light",
+      "hero_posture": "place-editorial",
+      "surface_finish": "Celulosa mineral verde-gris pálido con tinta bosque profunda",
+      "signature_detail": "Fotografía documental a sangre completa equilibrada con prosa breve",
+      "palette_oklch": {
+        "--surface-paper": "light-dark(oklch(0.952 0.012 155), oklch(0.175 0.016 160))",
+        "--surface-elevated": "light-dark(oklch(0.982 0.009 155), oklch(0.225 0.018 160))",
+        "--ink-primary": "light-dark(oklch(0.225 0.032 162), oklch(0.935 0.012 152))",
+        "--ink-muted": "light-dark(oklch(0.455 0.024 160), oklch(0.725 0.016 155))",
+        "--accent-primary": "light-dark(oklch(0.475 0.115 152), oklch(0.665 0.115 150))",
+        "--border-hairline": "color-mix(in oklch, var(--ink-primary) 15%, var(--surface-paper))"
+      },
+      "typography": {
+        "--font-display": "'Fraunces', 'Georgia', serif",
+        "--font-body": "'Source Sans 3', 'Noto Sans', sans-serif",
+        "--font-mono": "'IBM Plex Mono', ui-monospace, monospace"
+      }
+    },
+    {
+      "archetype_id": "architectural-concrete-studio",
+      "name": "Architectural Concrete Studio",
+      "kinds": ["place", "service", "product"],
+      "inspiration": "Pabellón brutalista de concreto pulido + estudios Olson Kundig/Vipp",
+      "default_theme": "light",
+      "hero_posture": "photo-fullbleed",
+      "surface_finish": "Estuco arquitectónico frío con contraste cobalto mineral",
+      "signature_detail": "Composición fotográfica arquitectónica ocupando el 70% del viewport",
+      "palette_oklch": {
+        "--surface-paper": "light-dark(oklch(0.928 0.006 235), oklch(0.170 0.009 240))",
+        "--surface-elevated": "light-dark(oklch(0.968 0.005 235), oklch(0.220 0.011 240))",
+        "--ink-primary": "light-dark(oklch(0.190 0.012 245), oklch(0.930 0.007 235))",
+        "--ink-muted": "light-dark(oklch(0.460 0.010 240), oklch(0.710 0.009 235))",
+        "--accent-primary": "light-dark(oklch(0.465 0.165 258), oklch(0.675 0.155 252))",
+        "--border-hairline": "color-mix(in oklch, var(--ink-primary) 16%, var(--surface-paper))"
+      },
+      "typography": {
+        "--font-display": "'Archivo', 'Arial', sans-serif",
+        "--font-body": "'Manrope', 'Liberation Sans', sans-serif",
+        "--font-mono": "'JetBrains Mono', ui-monospace, monospace"
+      }
+    },
+    {
+      "archetype_id": "playdate-pixel-arcade",
+      "name": "Playdate Pixel Arcade",
+      "kinds": ["gaming", "tech", "software"],
+      "inspiration": "Hardware Panic Playdate + estética arcade vectorial de alto contraste",
+      "default_theme": "dark",
+      "hero_posture": "centred-stage",
+      "surface_finish": "Carcasa obsidiana con acento ámbar fosforescente de alta visibilidad",
+      "signature_detail": "Escenario central simétrico con marco interactivo de gameplay en tiempo real",
+      "palette_oklch": {
+        "--surface-paper": "light-dark(oklch(0.960 0.014 260), oklch(0.150 0.022 275))",
+        "--surface-elevated": "light-dark(oklch(0.985 0.010 260), oklch(0.205 0.026 275))",
+        "--ink-primary": "light-dark(oklch(0.195 0.025 275), oklch(0.955 0.015 95))",
+        "--ink-muted": "light-dark(oklch(0.455 0.020 270), oklch(0.735 0.020 265))",
+        "--accent-primary": "light-dark(oklch(0.665 0.185 88), oklch(0.815 0.165 92))",
+        "--border-hairline": "color-mix(in oklch, var(--ink-primary) 18%, var(--surface-paper))"
+      },
+      "typography": {
+        "--font-display": "'Chakra Petch', 'Impact', sans-serif",
+        "--font-body": "'Space Grotesk', 'Verdana', sans-serif",
+        "--font-mono": "'Fira Code', ui-monospace, monospace"
+      }
+    },
+    {
+      "archetype_id": "high-craft-saas-workbench",
+      "name": "High-Craft SaaS Workbench",
+      "kinds": ["software", "tech", "service"],
+      "inspiration": "Mesa de trabajo digital Linear/Clerk + tipografía nítida de alto contraste",
+      "default_theme": "light",
+      "hero_posture": "product-anchor",
+      "surface_finish": "Porcelana azulada limpia con elevación sutil por diferencia tonal",
+      "signature_detail": "Vista previa viva del producto anclada en el primer pliegue",
+      "palette_oklch": {
+        "--surface-paper": "light-dark(oklch(0.972 0.008 228), oklch(0.160 0.016 238))",
+        "--surface-elevated": "light-dark(oklch(0.992 0.005 228), oklch(0.212 0.018 238))",
+        "--ink-primary": "light-dark(oklch(0.200 0.026 242), oklch(0.945 0.010 228))",
+        "--ink-muted": "light-dark(oklch(0.470 0.020 238), oklch(0.715 0.014 232))",
+        "--accent-primary": "light-dark(oklch(0.505 0.180 232), oklch(0.685 0.165 228))",
+        "--border-hairline": "color-mix(in oklch, var(--ink-primary) 13%, var(--surface-paper))"
+      },
+      "typography": {
+        "--font-display": "'Plus Jakarta Sans', 'Segoe UI', sans-serif",
+        "--font-body": "'DM Sans', 'Liberation Sans', sans-serif",
+        "--font-mono": "'JetBrains Mono', ui-monospace, monospace"
+      }
+    },
+    {
+      "archetype_id": "editorial-broadsheet",
+      "name": "Editorial Broadsheet",
+      "kinds": ["service", "place", "software"],
+      "inspiration": "Pliego tipográfico de periódico NYT Magazine + Monocle",
+      "default_theme": "light",
+      "hero_posture": "statement-type",
+      "surface_finish": "Papel prensa gris perla con filetes de columna negros azulados",
+      "signature_detail": "Titular monumental tipográfico sin adornos gráficos detrás",
+      "palette_oklch": {
+        "--surface-paper": "light-dark(oklch(0.958 0.007 205), oklch(0.168 0.012 215))",
+        "--surface-elevated": "light-dark(oklch(0.986 0.005 205), oklch(0.218 0.014 215))",
+        "--ink-primary": "light-dark(oklch(0.185 0.020 225), oklch(0.938 0.008 205))",
+        "--ink-muted": "light-dark(oklch(0.445 0.016 218), oklch(0.708 0.012 210))",
+        "--accent-primary": "light-dark(oklch(0.455 0.175 18), oklch(0.665 0.165 20))",
+        "--border-hairline": "color-mix(in oklch, var(--ink-primary) 18%, var(--surface-paper))"
+      },
+      "typography": {
+        "--font-display": "'Newsreader', 'Georgia', serif",
+        "--font-body": "'Source Sans 3', 'Noto Sans', sans-serif",
+        "--font-mono": "'IBM Plex Mono', ui-monospace, monospace"
+      }
+    },
+    {
+      "archetype_id": "industrial-telemetry-deck",
+      "name": "Industrial Telemetry Deck",
+      "kinds": ["tech", "software", "gaming"],
+      "inspiration": "Cabina de telemetría aeroespacial + paneles Grafana/Datadog",
+      "default_theme": "dark",
+      "hero_posture": "corridor",
+      "surface_finish": "Grafito profundo con señalética verde esmeralda de precisión",
+      "signature_detail": "Corredor horizontal de métricas reales y trazas verificadas",
+      "palette_oklch": {
+        "--surface-paper": "light-dark(oklch(0.942 0.009 195), oklch(0.148 0.018 205))",
+        "--surface-elevated": "light-dark(oklch(0.980 0.006 195), oklch(0.198 0.022 205))",
+        "--ink-primary": "light-dark(oklch(0.190 0.022 208), oklch(0.942 0.014 185))",
+        "--ink-muted": "light-dark(oklch(0.460 0.018 202), oklch(0.715 0.018 192))",
+        "--accent-primary": "light-dark(oklch(0.545 0.155 168), oklch(0.735 0.155 165))",
+        "--border-hairline": "color-mix(in oklch, var(--ink-primary) 16%, var(--surface-paper))"
+      },
+      "typography": {
+        "--font-display": "'IBM Plex Sans', 'Arial', sans-serif",
+        "--font-body": "'Work Sans', 'DejaVu Sans', sans-serif",
+        "--font-mono": "'IBM Plex Mono', ui-monospace, monospace"
+      }
+    },
+    {
+      "archetype_id": "ceramic-craft-atelier",
+      "name": "Ceramic Craft Atelier",
+      "kinds": ["product", "place", "service"],
+      "inspiration": "Cerámica esmaltada japonesa Hasami + catálogo editorial Vitra",
+      "default_theme": "light",
+      "hero_posture": "triptych",
+      "surface_finish": "Gres celadón pálido con tinta azul índigo profundo",
+      "signature_detail": "Tríptico asimétrico de piezas y textura material sin tarjetas anidadas",
+      "palette_oklch": {
+        "--surface-paper": "light-dark(oklch(0.946 0.014 192), oklch(0.182 0.016 205))",
+        "--surface-elevated": "light-dark(oklch(0.978 0.010 192), oklch(0.232 0.018 205))",
+        "--ink-primary": "light-dark(oklch(0.215 0.036 248), oklch(0.935 0.012 192))",
+        "--ink-muted": "light-dark(oklch(0.465 0.026 238), oklch(0.718 0.016 198))",
+        "--accent-primary": "light-dark(oklch(0.455 0.145 252), oklch(0.675 0.135 246))",
+        "--border-hairline": "color-mix(in oklch, var(--ink-primary) 15%, var(--surface-paper))"
+      },
+      "typography": {
+        "--font-display": "'Cormorant Garamond', 'Palatino', serif",
+        "--font-body": "'Plus Jakarta Sans', 'Segoe UI', sans-serif",
+        "--font-mono": "'IBM Plex Mono', ui-monospace, monospace"
+      }
+    },
+    {
+      "archetype_id": "acoustic-synth-studio",
+      "name": "Acoustic Synth Studio",
+      "kinds": ["gaming", "tech", "product"],
+      "inspiration": "Sintetizadores Elektron/Moog + interfaz física de estudio",
+      "default_theme": "dark",
+      "hero_posture": "collage",
+      "surface_finish": "Chasis azul pizarra oscuro con indicadores magenta y cian controlados",
+      "signature_detail": "Collage modular de controles y ondas con separación estricta por aire",
+      "palette_oklch": {
+        "--surface-paper": "light-dark(oklch(0.952 0.010 258), oklch(0.162 0.024 265))",
+        "--surface-elevated": "light-dark(oklch(0.982 0.007 258), oklch(0.216 0.028 265))",
+        "--ink-primary": "light-dark(oklch(0.195 0.026 268), oklch(0.945 0.012 252))",
+        "--ink-muted": "light-dark(oklch(0.465 0.022 262), oklch(0.720 0.018 258))",
+        "--accent-primary": "light-dark(oklch(0.555 0.215 352), oklch(0.705 0.200 355))",
+        "--border-hairline": "color-mix(in oklch, var(--ink-primary) 16%, var(--surface-paper))"
+      },
+      "typography": {
+        "--font-display": "'Outfit', 'Trebuchet MS', sans-serif",
+        "--font-body": "'Manrope', 'Liberation Sans', sans-serif",
+        "--font-mono": "'JetBrains Mono', ui-monospace, monospace"
+      }
+    },
+    {
+      "archetype_id": "maritime-hospitality-folio",
+      "name": "Maritime Hospitality Folio",
+      "kinds": ["place", "service"],
+      "inspiration": "Carta náutica contemporánea + hotelería costera Belmond",
+      "default_theme": "light",
+      "hero_posture": "photo-fullbleed",
+      "surface_finish": "Sal marina azulada muy clara con tinta azul prusia",
+      "signature_detail": "Horizonte fotográfico abierto con reserva directa sin barras flotantes",
+      "palette_oklch": {
+        "--surface-paper": "light-dark(oklch(0.962 0.011 215), oklch(0.172 0.022 232))",
+        "--surface-elevated": "light-dark(oklch(0.988 0.007 215), oklch(0.224 0.024 232))",
+        "--ink-primary": "light-dark(oklch(0.210 0.042 242), oklch(0.940 0.010 212))",
+        "--ink-muted": "light-dark(oklch(0.455 0.028 232), oklch(0.720 0.016 218))",
+        "--accent-primary": "light-dark(oklch(0.515 0.140 198), oklch(0.695 0.135 196))",
+        "--border-hairline": "color-mix(in oklch, var(--ink-primary) 14%, var(--surface-paper))"
+      },
+      "typography": {
+        "--font-display": "'Libre Baskerville', 'Georgia', serif",
+        "--font-body": "'Source Sans 3', 'Noto Sans', sans-serif",
+        "--font-mono": "'IBM Plex Mono', ui-monospace, monospace"
+      }
+    },
+    {
+      "archetype_id": "cinematographic-darkroom",
+      "name": "Cinematographic Darkroom",
+      "kinds": ["gaming", "tech", "place"],
+      "inspiration": "Cuarto oscuro analógico Leica + cartelera MUBI",
+      "default_theme": "dark",
+      "hero_posture": "film-poster",
+      "surface_finish": "Negativo mate azul-carbón con luz ámbar de seguridad",
+      "signature_detail": "Proporción de cartel cinematográfico con crédito en una sola línea al pie",
+      "palette_oklch": {
+        "--surface-paper": "light-dark(oklch(0.945 0.008 265), oklch(0.145 0.015 270))",
+        "--surface-elevated": "light-dark(oklch(0.978 0.006 265), oklch(0.195 0.018 270))",
+        "--ink-primary": "light-dark(oklch(0.195 0.018 270), oklch(0.938 0.012 45))",
+        "--ink-muted": "light-dark(oklch(0.455 0.014 268), oklch(0.705 0.015 265))",
+        "--accent-primary": "light-dark(oklch(0.575 0.190 25), oklch(0.685 0.185 26))",
+        "--border-hairline": "color-mix(in oklch, var(--ink-primary) 16%, var(--surface-paper))"
+      },
+      "typography": {
+        "--font-display": "'Bebas Neue', 'Impact', sans-serif",
+        "--font-body": "'Work Sans', 'DejaVu Sans', sans-serif",
+        "--font-mono": "'Fira Code', ui-monospace, monospace"
+      }
+    },
+    {
+      "archetype_id": "typographic-manifesto",
+      "name": "Typographic Manifesto",
+      "kinds": ["service", "software", "product"],
+      "inspiration": "Cartelería tipográfica experimental + estudios Pentagram",
+      "default_theme": "light",
+      "hero_posture": "statement-type",
+      "surface_finish": "Blanco titanio ligeramente azulado con tinta violeta carbón",
+      "signature_detail": "Escala tipográfica monumental con ritmo asimétrico por pantalla",
+      "palette_oklch": {
+        "--surface-paper": "light-dark(oklch(0.970 0.007 285), oklch(0.165 0.018 288))",
+        "--surface-elevated": "light-dark(oklch(0.990 0.005 285), oklch(0.215 0.020 288))",
+        "--ink-primary": "light-dark(oklch(0.205 0.032 290), oklch(0.945 0.010 285))",
+        "--ink-muted": "light-dark(oklch(0.470 0.024 288), oklch(0.718 0.015 285))",
+        "--accent-primary": "light-dark(oklch(0.495 0.195 292), oklch(0.685 0.180 290))",
+        "--border-hairline": "color-mix(in oklch, var(--ink-primary) 15%, var(--surface-paper))"
+      },
+      "typography": {
+        "--font-display": "'Sora', 'Arial', sans-serif",
+        "--font-body": "'DM Sans', 'Liberation Sans', sans-serif",
+        "--font-mono": "'JetBrains Mono', ui-monospace, monospace"
+      }
+    },
+    {
+      "archetype_id": "kinetic-hardware-showcase",
+      "name": "Kinetic Hardware Showcase",
+      "kinds": ["tech", "product", "gaming"],
+      "inspiration": "Exhibición industrial Dyson/Rivian + líneas de ingeniería limpia",
+      "default_theme": "light",
+      "hero_posture": "centred-stage",
+      "surface_finish": "Aluminio cepillado frío con acento verde lima técnico",
+      "signature_detail": "Pieza protagonista centrada con anotaciones laterales sin cajas",
+      "palette_oklch": {
+        "--surface-paper": "light-dark(oklch(0.950 0.008 145), oklch(0.165 0.014 155))",
+        "--surface-elevated": "light-dark(oklch(0.982 0.006 145), oklch(0.215 0.016 155))",
+        "--ink-primary": "light-dark(oklch(0.195 0.018 160), oklch(0.942 0.010 145))",
+        "--ink-muted": "light-dark(oklch(0.460 0.015 155), oklch(0.715 0.014 150))",
+        "--accent-primary": "light-dark(oklch(0.565 0.185 136), oklch(0.745 0.175 135))",
+        "--border-hairline": "color-mix(in oklch, var(--ink-primary) 15%, var(--surface-paper))"
+      },
+      "typography": {
+        "--font-display": "'Space Grotesk', 'Helvetica Neue', sans-serif",
+        "--font-body": "'Manrope', 'Liberation Sans', sans-serif",
+        "--font-mono": "'Fira Code', ui-monospace, monospace"
+      }
+    },
+    {
+      "archetype_id": "cool-porcelain-apothecary",
+      "name": "Cool Porcelain Apothecary",
+      "kinds": ["product", "place", "service"],
+      "inspiration": "Laboratorio boticario limpio + frascos de vidrio cobalto y papel mineral",
+      "default_theme": "light",
+      "hero_posture": "split",
+      "surface_finish": "Porcelana lavanda pálida con tinta ciruela oscura",
+      "signature_detail": "División vertical 50/50 entre fotografía natural y ficha técnica sobria",
+      "palette_oklch": {
+        "--surface-paper": "light-dark(oklch(0.964 0.012 315), oklch(0.175 0.018 320))",
+        "--surface-elevated": "light-dark(oklch(0.988 0.008 315), oklch(0.225 0.020 320))",
+        "--ink-primary": "light-dark(oklch(0.220 0.036 325), oklch(0.940 0.010 315))",
+        "--ink-muted": "light-dark(oklch(0.475 0.025 320), oklch(0.722 0.016 318))",
+        "--accent-primary": "light-dark(oklch(0.485 0.145 335), oklch(0.685 0.140 332))",
+        "--border-hairline": "color-mix(in oklch, var(--ink-primary) 14%, var(--surface-paper))"
+      },
+      "typography": {
+        "--font-display": "'Fraunces', 'Georgia', serif",
+        "--font-body": "'Plus Jakarta Sans', 'Segoe UI', sans-serif",
+        "--font-mono": "'IBM Plex Mono', ui-monospace, monospace"
+      }
+    },
+    {
+      "archetype_id": "financial-ledger-precision",
+      "name": "Financial Ledger Precision",
+      "kinds": ["software", "service"],
+      "inspiration": "Libro contable institucional + claridad operativa Mercury/Wise",
+      "default_theme": "light",
+      "hero_posture": "ledge",
+      "surface_finish": "Papel fiscal menta pálido con tinta verde pizarra profunda",
+      "signature_detail": "Tablas nativas subgrid con alineación tabular de cifras verificadas",
+      "palette_oklch": {
+        "--surface-paper": "light-dark(oklch(0.968 0.010 175), oklch(0.165 0.016 185))",
+        "--surface-elevated": "light-dark(oklch(0.990 0.006 175), oklch(0.215 0.018 185))",
+        "--ink-primary": "light-dark(oklch(0.205 0.032 188), oklch(0.942 0.010 175))",
+        "--ink-muted": "light-dark(oklch(0.460 0.022 184), oklch(0.715 0.014 180))",
+        "--accent-primary": "light-dark(oklch(0.495 0.135 172), oklch(0.695 0.130 170))",
+        "--border-hairline": "color-mix(in oklch, var(--ink-primary) 15%, var(--surface-paper))"
+      },
+      "typography": {
+        "--font-display": "'IBM Plex Sans', 'Arial', sans-serif",
+        "--font-body": "'Source Sans 3', 'Noto Sans', sans-serif",
+        "--font-mono": "'JetBrains Mono', ui-monospace, monospace"
+      }
+    },
+    {
+      "archetype_id": "brutalist-exhibition-hall",
+      "name": "Brutalist Exhibition Hall",
+      "kinds": ["gaming", "place", "tech"],
+      "inspiration": "Galería Kunsthalle + señalética de museo contemporáneo",
+      "default_theme": "light",
+      "hero_posture": "corridor",
+      "surface_finish": "Yeso mineral neutro frío con filetes gruesos de señalización",
+      "signature_detail": "Pasillo horizontal de exhibición con ritmo geométrico estricto",
+      "palette_oklch": {
+        "--surface-paper": "light-dark(oklch(0.935 0.006 250), oklch(0.158 0.012 255))",
+        "--surface-elevated": "light-dark(oklch(0.975 0.005 250), oklch(0.208 0.014 255))",
+        "--ink-primary": "light-dark(oklch(0.185 0.016 258), oklch(0.938 0.008 250))",
+        "--ink-muted": "light-dark(oklch(0.455 0.014 254), oklch(0.710 0.012 252))",
+        "--accent-primary": "light-dark(oklch(0.525 0.215 262), oklch(0.695 0.195 260))",
+        "--border-hairline": "color-mix(in oklch, var(--ink-primary) 22%, var(--surface-paper))"
+      },
+      "typography": {
+        "--font-display": "'Archivo', 'Arial', sans-serif",
+        "--font-body": "'Work Sans', 'DejaVu Sans', sans-serif",
+        "--font-mono": "'Fira Code', ui-monospace, monospace"
+      }
+    }
+  ]
+}

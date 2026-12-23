@@ -16,8 +16,8 @@
     html, body {
       margin: 0;
       padding: 0;
-      width: 100vw;
-      height: 100vh;
+      width: 100%;
+      height: 100dvh;
       overflow: hidden;
       background-color: #0c1317;
       font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -292,12 +292,12 @@
         const langCode = urlParams.get('lang') || 'en';
         let dict = {};
         try {
-          const res = await fetch(`../../locales/${langCode}.json`);
+          const res = await fetch(`../../../locale/${langCode}.json`);
           if (res.ok) dict = await res.json();
         } catch (_) {}
         if (!dict || Object.keys(dict).length === 0) {
           try {
-            const res = await fetch('../../locales/en.json');
+            const res = await fetch('../../../locale/en.json');
             if (res.ok) dict = await res.json();
           } catch (_) {}
         }

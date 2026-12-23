@@ -1,0 +1,78 @@
+/* 100% RESPONSIVE SHIELD — GOVERNED BY theme-style-governor v2.0.0 */
+@layer layouts {
+  /* 1. Safe-Area Insets for Notched Mobile Devices (iOS / Android) */
+  .safe-area-pad {
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    padding-left: env(safe-area-inset-left, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
+  }
+
+  /* 2. Flex/Grid & i18n Long-Word Overflow Guard */
+  .flex-row, .flex-wrap, .surface-card, .surface-elevated {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: break-word;
+  }
+
+  /* 3. Responsive Data Tables & Wide Code Containers */
+  .table-responsive {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .table-responsive table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  /* 4. Native Container Query Wrapper */
+  .cq-box {
+    container-type: inline-size;
+    width: 100%;
+  }
+
+  /* 5. Touch Target Enforcement (44x44px / 2.75rem on Mobile & Tablets) */
+  @media (pointer: coarse) {
+    button, .btn, [role="button"], a.nav-link, input, select, textarea, summary {
+      min-height: var(--touch-target-min-size, 2.75rem);
+      min-width: var(--touch-target-min-size, 2.75rem);
+    }
+  }
+
+  /* 6. Tablet & Mobile Breakpoint Collapse (<= 1024px & <= 768px) */
+  @media (max-width: 1023.98px) {
+    .app-shell-sidebar {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 767.98px) {
+    .container {
+      width: min(100% - (var(--space-md) * 2), 100%);
+    }
+    .stack-on-mobile {
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: stretch !important;
+      gap: var(--space-md) !important;
+    }
+    .hide-on-mobile {
+      display: none !important;
+    }
+    .full-width-on-mobile {
+      width: 100% !important;
+    }
+  }
+
+  /* 7. Ultra-Small Viewport Protection (320px - 375px) */
+  @media (max-width: 374.98px) {
+    .container {
+      width: calc(100% - var(--space-md));
+    }
+    .surface-card, .surface-elevated {
+      padding: var(--space-md);
+    }
+  }
+}

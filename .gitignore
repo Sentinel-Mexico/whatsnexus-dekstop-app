@@ -1,5 +1,16 @@
+# Dependencies & Build Artifacts
 node_modules/
-.DS_Store
 dist/
+out/
+
+# Environment & Secrets
+.env
+.env.*
+
+# Logs & Temp Files
 *.log
 *~lock~*
+
+# OS Files
+.DS_Store
+Thumbs.db

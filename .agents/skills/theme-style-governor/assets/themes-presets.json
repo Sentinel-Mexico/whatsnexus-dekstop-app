@@ -1,0 +1,81 @@
+{
+  "version": "2.1.0",
+  "supported_modes": ["light", "dark"],
+  "default_resolution_strategy": "system",
+  "themes": {
+    "light": {
+      "id": "light",
+      "name_es": "Modo Claro (Alabaster Crisp)",
+      "name_en": "Light Mode (Alabaster Crisp)",
+      "mode": "light",
+      "tokens": {
+        "surface": {
+          "background": "#F8FAFC",
+          "elevated": "#FFFFFF",
+          "card": "#F1F5F9",
+          "overlay": "rgba(15, 23, 42, 0.45)"
+        },
+        "ink": {
+          "primary": "#0F172A",
+          "secondary": "#334155",
+          "muted": "#64748B",
+          "inverse": "#F8FAFC"
+        },
+        "accent": {
+          "primary": "#2563EB",
+          "primary_hover": "#1D4ED8",
+          "secondary": "#059669",
+          "focus_ring": "rgba(37, 99, 235, 0.35)"
+        },
+        "border": {
+          "subtle": "#E2E8F0",
+          "default": "#CBD5E1",
+          "strong": "#94A3B8"
+        },
+        "status": {
+          "success": "#16A34A",
+          "warning": "#D97706",
+          "danger": "#DC2626",
+          "info": "#0284C7"
+        }
+      }
+    },
+    "dark": {
+      "id": "dark",
+      "name_es": "Modo Oscuro (Carbon Slate)",
+      "name_en": "Dark Mode (Carbon Slate)",
+      "mode": "dark",
+      "tokens": {
+        "surface": {
+          "background": "#0B0F17",
+          "elevated": "#131A26",
+          "card": "#1A2333",
+          "overlay": "rgba(11, 15, 23, 0.85)"
+        },
+        "ink": {
+          "primary": "#F3F6FC",
+          "secondary": "#A9B4C7",
+          "muted": "#6E7B91",
+          "inverse": "#0B0F17"
+        },
+        "accent": {
+          "primary": "#3B82F6",
+          "primary_hover": "#60A5FA",
+          "secondary": "#10B981",
+          "focus_ring": "rgba(59, 130, 246, 0.45)"
+        },
+        "border": {
+          "subtle": "#1E293B",
+          "default": "#2E3C54",
+          "strong": "#475569"
+        },
+        "status": {
+          "success": "#22C55E",
+          "warning": "#F59E0B",
+          "danger": "#EF4444",
+          "info": "#38BDF8"
+        }
+      }
+    }
+  }
+}

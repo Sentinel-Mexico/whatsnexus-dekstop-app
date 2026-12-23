@@ -1,0 +1,5 @@
+@layer layouts {
+  .app-shell { display: grid; min-height: 100dvh; grid-template-rows: auto 1fr auto; width: 100%; max-width: 100%; }
+  .app-shell-sidebar { display: grid; min-height: 100dvh; grid-template-columns: minmax(15rem, 18rem) minmax(0, 1fr); gap: var(--space-lg); }
+  .navbar-surface { position: sticky; top: 0; z-index: var(--z-index-sticky); background-color: var(--surface-overlay); backdrop-filter: blur(12px); border-bottom: var(--border-width-hairline) solid var(--border-subtle); }
+}

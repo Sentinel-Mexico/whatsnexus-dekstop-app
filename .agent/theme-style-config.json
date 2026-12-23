@@ -1,0 +1,28 @@
+{
+  "schema_version": "2.2.0",
+  "configured_at": "2026-12-23T03:33:41Z",
+  "canonical_folder_name": "styles",
+  "theme_policy": "multi-theme",
+  "required_subfolders": [
+    "tokens",
+    "themes",
+    "base",
+    "layouts",
+    "components",
+    "utilities",
+    "adapters"
+  ],
+  "primary_theme": "dark",
+  "enabled_themes": [
+    "light",
+    "dark"
+  ],
+  "default_theme_behavior": "system",
+  "os_auto_detection_enabled": true,
+  "zero_hardcoding_enforced": true,
+  "responsive_shield_enforced": true,
+  "wcag_min_contrast": 4.5,
+  "domains": [
+    "root"
+  ]
+}

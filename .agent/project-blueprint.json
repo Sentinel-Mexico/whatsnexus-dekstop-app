@@ -1,0 +1,103 @@
+{
+  "schema_version": "2.1.0",
+  "governed_by": "project-architect-governor",
+  "updated_at": "2026-12-23T03:33:41Z",
+  "project_name": "whatsnexus-dekstop-app",
+  "project_summary": "Multi-account WhatsApp Web desktop application built on Electron with strict session isolation, tab hibernation, 16 modular themes, and 55 languages.",
+  "lifecycle_mode": "adaptation",
+  "project_type": "desktop_app",
+  "target_devices": [
+    "desktop"
+  ],
+  "workspaces": [
+    "root"
+  ],
+  "brand_profile": {
+    "author_name": "Sentinel Studio",
+    "brand_name": "WhatsNexus",
+    "license": "GPL-3.0",
+    "white_label": false,
+    "custom_brand_terms": [
+      "WhatsNexus",
+      "WhatsApp",
+      "Sentinel Studio",
+      "Sentinel Mexico",
+      "Freedoom",
+      "Doom",
+      "Tengwar",
+      "Klingon",
+      "pIqaD",
+      "Electron",
+      "WebRTC",
+      "SOCKS5",
+      "HTTP",
+      "HTTPS",
+      "GitHub",
+      "PayPal",
+      "GPL",
+      "MSIX",
+      "AppImage",
+      "Snap",
+      "AUR"
+    ]
+  },
+  "tech_stack": {
+    "primary_language": "javascript",
+    "framework": "electron",
+    "manifest": "package.json"
+  },
+  "enabled_capabilities": {
+    "i18n": true,
+    "theming": true,
+    "database": false,
+    "api": false,
+    "mcp": false,
+    "cli": false,
+    "ci_cd": false
+  },
+  "design_preferences": {
+    "brand_override": true,
+    "theme_policy": "multi-theme",
+    "custom_fonts": [
+      "Poppins",
+      "Tengwar",
+      "Klingon pIqaD"
+    ],
+    "custom_palette": {
+      "dark": {
+        "primary": "#4c9e5f",
+        "bg": "#151c17",
+        "sidebar": "#1e2922",
+        "text": "#edf4ef"
+      },
+      "light": {
+        "primary": "#3f8851",
+        "bg": "#f3f6f4",
+        "sidebar": "#ffffff",
+        "text": "#152219"
+      }
+    }
+  },
+  "integrations": {
+    "i18n_governor_active": true,
+    "primary_language": "en",
+    "target_languages": [
+      "es",
+      "pt",
+      "fr",
+      "de",
+      "it",
+      "ja",
+      "ko",
+      "ru",
+      "zh-CN",
+      "ar",
+      "hi"
+    ],
+    "theme_style_governor_active": true,
+    "visual_master_folder": "/styles/",
+    "theme_modes": "both",
+    "primary_theme": "dark",
+    "theme_policy": "multi-theme"
+  }
+}

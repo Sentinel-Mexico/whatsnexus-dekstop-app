@@ -1,0 +1,9 @@
+@layer base {
+  h1, h2, h3, h4, h5, h6 { font-family: var(--font-family-display); line-height: var(--line-height-tight); color: var(--ink-primary); text-wrap: balance; overflow-wrap: break-word; }
+  h1 { font-size: var(--font-size-hero); font-weight: var(--font-weight-bold); }
+  h2 { font-size: var(--font-size-2xl); font-weight: var(--font-weight-semibold); }
+  h3 { font-size: var(--font-size-xl); font-weight: var(--font-weight-semibold); }
+  p, li, dd { color: var(--ink-secondary); text-wrap: pretty; max-width: 68ch; overflow-wrap: break-word; }
+  code, pre { font-family: var(--font-family-mono); }
+  pre { max-width: 100%; overflow-x: auto; }
+}

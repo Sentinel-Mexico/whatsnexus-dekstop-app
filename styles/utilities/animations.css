@@ -1,0 +1,63 @@
+/* 60FPS UX MOTION & ANTI-GLITCH SHIELD (AESTHETIC-AGNOSTIC) — theme-style-governor v2.1.0 */
+@layer utilities {
+  /* 1. GPU Compositor Layer Isolation (Prevents Repaint Flickering & Subpixel Jitter) */
+  .gpu-layer, .motion-enter, .btn, .surface-card, .surface-elevated, dialog.modal-surface {
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    transform: translateZ(0);
+  }
+
+  /* 2. Staged DOM Entry Shield (Prevents Spontaneous Pop-In on Mount / Hydration) */
+  .motion-enter {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    transition:
+      opacity var(--duration-normal, 220ms) var(--easing-out, cubic-bezier(0.16, 1, 0.3, 1)),
+      transform var(--duration-smooth, 280ms) var(--easing-out, cubic-bezier(0.16, 1, 0.3, 1));
+  }
+  @starting-style {
+    .motion-enter, dialog.modal-surface[open] {
+      opacity: 0;
+      transform: translate3d(0, 0.375rem, 0) scale(0.985);
+    }
+  }
+
+  /* 3. Tactile 60fps Press Feedback (Adapts via --scale-press token to any UI aesthetic) */
+  .btn:active, .press-scale:active, [role="button"]:active {
+    transform: scale(var(--scale-press, 0.97));
+    transition-duration: var(--duration-instant, 75ms);
+  }
+
+  /* 4. Zero-CLS Async Skeleton & Media Slot Reservation (Prevents Layout Jumps) */
+  .skeleton-box {
+    position: relative;
+    overflow: hidden;
+    background-color: var(--surface-card);
+    border-radius: var(--radius-md);
+    contain: layout paint;
+  }
+  .skeleton-box::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(90deg, transparent, var(--border-subtle), transparent);
+    animation: sentinel-shimmer 1.6s var(--easing-in-out, ease-in-out) infinite;
+  }
+  @keyframes sentinel-shimmer {
+    100% { transform: translateX(100%); }
+  }
+
+  /* 5. Universal Accessibility Reduced-Motion Override */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+    .skeleton-box::after {
+      animation: none !important;
+    }
+  }
+}

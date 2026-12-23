@@ -1,0 +1,4 @@
+@layer components {
+  .surface-card { background-color: var(--surface-card); border: var(--border-width-hairline) solid var(--border-subtle); border-radius: var(--radius-lg); padding: var(--space-lg); box-shadow: var(--shadow-sm); min-width: 0; }
+  .surface-elevated { background-color: var(--surface-elevated); border: var(--border-width-hairline) solid var(--border-default); border-radius: var(--radius-lg); box-shadow: var(--shadow-md); min-width: 0; }
+}

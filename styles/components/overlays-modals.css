@@ -1,0 +1,4 @@
+@layer components {
+  dialog.modal-surface { margin: auto; padding: clamp(var(--space-md), 4vw, var(--space-xl)); background-color: var(--surface-elevated); color: var(--ink-primary); border: var(--border-width-hairline) solid var(--border-default); border-radius: var(--radius-xl); box-shadow: var(--shadow-lg); width: min(92vw, var(--container-md)); max-height: 90dvh; overflow-y: auto; }
+  dialog.modal-surface::backdrop { background-color: var(--surface-overlay); backdrop-filter: blur(4px); }
+}

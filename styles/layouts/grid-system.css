@@ -1,0 +1,6 @@
+@layer layouts {
+  .container { width: min(100% - (var(--space-lg) * 2), var(--container-xl)); margin-inline: auto; }
+  .grid-auto { display: grid; gap: var(--space-lg); grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); }
+  .grid-auto > * { min-width: 0; }
+  .section-stage { padding-block: var(--space-section); }
+}

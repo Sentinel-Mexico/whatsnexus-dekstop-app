@@ -1,0 +1,88 @@
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://ejemplo.com/#organization",
+      "name": "Marca Ejemplo",
+      "url": "https://ejemplo.com",
+      "description": "Descripción factual de la organización y su categoría industrial sin lenguaje promocional.",
+      "foundingDate": "2020-01-15",
+      "sameAs": [
+        "https://www.wikidata.org/wiki/Q000000",
+        "https://es.wikipedia.org/wiki/Marca_Ejemplo",
+        "https://www.linkedin.com/company/marca-ejemplo/"
+      ]
+    },
+    {
+      "@type": "Person",
+      "@id": "https://ejemplo.com/#author",
+      "name": "Nombre Especialista",
+      "jobTitle": "Arquitecto Principal de Plataformas",
+      "hasCredential": "Certificación Profesional Verificable",
+      "knowsAbout": [
+        "Ingeniería SEO Técnica",
+        "Answer Engine Optimization",
+        "Generative Engine Optimization"
+      ],
+      "worksFor": {
+        "@id": "https://ejemplo.com/#organization"
+      },
+      "sameAs": [
+        "https://www.linkedin.com/in/nombre-especialista/",
+        "https://www.wikidata.org/wiki/Q000001"
+      ]
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://ejemplo.com/guia-ejemplo/#webpage",
+      "url": "https://ejemplo.com/guia-ejemplo",
+      "name": "Título de la Página en Menos de 60 Caracteres",
+      "inLanguage": "es",
+      "datePublished": "2026-11-29",
+      "dateModified": "2026-11-29",
+      "about": {
+        "@id": "https://ejemplo.com/#organization"
+      },
+      "speakable": {
+        "@type": "SpeakableSpecification",
+        "cssSelector": [
+          ".tldr-summary",
+          ".answer-first"
+        ]
+      }
+    },
+    {
+      "@type": "TechArticle",
+      "@id": "https://ejemplo.com/guia-ejemplo/#article",
+      "headline": "Título de la Página en Menos de 60 Caracteres",
+      "description": "Meta descripción factual entre 140 y 155 caracteres con propuesta de valor concreta y llamado a la acción claro para el lector.",
+      "datePublished": "2026-11-29",
+      "dateModified": "2026-11-29",
+      "author": {
+        "@id": "https://ejemplo.com/#author"
+      },
+      "publisher": {
+        "@id": "https://ejemplo.com/#organization"
+      },
+      "mainEntityOfPage": {
+        "@id": "https://ejemplo.com/guia-ejemplo/#webpage"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://ejemplo.com/guia-ejemplo/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "@id": "https://ejemplo.com/guia-ejemplo/#faq-1",
+          "name": "¿Pregunta frecuente exactamente igual al encabezado visible?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Respuesta canónica en texto plano puro que coincide palabra por palabra con el párrafo visible en el HTML del documento."
+          }
+        }
+      ]
+    }
+  ]
+}

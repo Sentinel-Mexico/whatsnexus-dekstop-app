@@ -1,0 +1,17 @@
+/* MASTER VISUAL & 100% RESPONSIVE ENTRY POINT — GOVERNED BY theme-style-governor v2.0.0 */
+@layer reset, tokens, base, layouts, components, utilities;
+
+@import './base/variables.css';
+@import './base/reset.css';
+@import './base/typography.css';
+@import './layouts/grid-system.css';
+@import './layouts/app-shell.css';
+@import './layouts/responsive.css';
+@import './components/buttons.css';
+@import './components/surfaces-cards.css';
+@import './components/forms-inputs.css';
+@import './components/overlays-modals.css';
+@import './utilities/animations.css';
+@import './utilities/helpers.css';
+@import './layouts/device-desktop.css';
+@import './components/renderer.css';

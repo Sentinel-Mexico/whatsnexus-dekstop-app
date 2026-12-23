@@ -1,0 +1,5 @@
+@layer reset {
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; max-width: 100%; overflow-x: clip; min-height: 100dvh; background-color: var(--surface-background); color: var(--ink-primary); font-family: var(--font-family-body); line-height: var(--line-height-normal); -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%; transition: background-color var(--duration-fast) var(--easing-standard), color var(--duration-fast) var(--easing-standard); }
+  img, picture, video, canvas, svg, iframe { display: block; max-width: 100%; height: auto; }
+}

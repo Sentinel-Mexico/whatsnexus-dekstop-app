@@ -38,7 +38,7 @@ WhatsNexus adheres to strict privacy guarantees:
 
 ## 2. Notification Privacy Presets & Custom Privacy Engine
 
-To protect user confidentiality in public or shared workspaces, WhatsNexus implements configurable notification privacy presets and granular toggles within `src/preload.js` and `#tab-notifications`:
+To protect user confidentiality in public or shared workspaces, WhatsNexus implements configurable notification privacy presets and granular toggles within `src/preload/preload.js` and `#tab-notifications`:
 
 | Privacy Preset | Desktop Notifs | Contact Photo | Contact Name | Message Preview | Notification Sound |
 | :--- | :---: | :---: | :---: | :---: | :---: |
@@ -51,4 +51,4 @@ To protect user confidentiality in public or shared workspaces, WhatsNexus imple
 - **Template Synchronization:** Selecting a preset instantly toggles the corresponding options and propagates the updated policy to all guest sessions.
 - **Granular Override:** Manually modifying any individual switch automatically changes the active preset selector to **"Personalizado" (Custom)**.
 - **Master Desktop Toggle:** Disabling desktop notifications blocks system alert dispatch completely and dims sub-options in the settings interface.
-- **In-flight Interception:** `src/preload.js` wraps the native HTML5 `window.Notification` constructor, dynamically filtering sender metadata, avatars, message bodies, and alert sounds in real time without requiring session refreshes.
+- **In-flight Interception:** `src/preload/preload.js` wraps the native HTML5 `window.Notification` constructor, dynamically filtering sender metadata, avatars, message bodies, and alert sounds in real time without requiring session refreshes.

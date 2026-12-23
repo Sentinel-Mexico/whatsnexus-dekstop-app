@@ -15,6 +15,6 @@ To maintain total traceability between active development iterations and stable 
    - **No Micro-Pushes:** Do not push incrementally on intermediate edits. Commit and push strictly once per completed task or prompt.
 
 2. **Stable Release Changelog (`changelog.md`):**
-   - **Strict Read-Only Status:** `changelog.md` is strictly read-only during ongoing development on `Dev`. It must never be touched during feature work, intermediate bug fixes, or development iterations.
+   - **Strict Read-Only Status:** `changelog.md` is strictly read-only during ongoing development on `dev`. It must never be touched during feature work, intermediate bug fixes, or development iterations.
    - **Production Release Consolidation (Phase 4):** Modified **strictly and only** upon explicit instruction to release to `main`. Consolidates all unreleased entries from `changelog-dev.md` into a user-facing release summary. Development iterations must never appear directly in `changelog.md`.
 

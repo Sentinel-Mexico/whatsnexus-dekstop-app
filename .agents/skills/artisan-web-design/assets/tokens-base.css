@@ -1,0 +1,287 @@
+/* Artisan · pre-emit critique: P4 H4 E4 S4 R4 V4 · weakest: V, replace starter palette tokens with selected archetype from DESIGN.md */
+
+@layer reset, tokens, base, components, utilities;
+
+@layer reset {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    interpolate-size: allow-keywords;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    overflow-x: clip;
+  }
+
+  img,
+  picture,
+  svg,
+  video {
+    display: block;
+    max-inline-size: 100%;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+    color: inherit;
+  }
+}
+
+@layer tokens {
+  :root {
+    color-scheme: light dark;
+
+    /* Paleta semántica base (reemplazar con el arquetipo elegido en DESIGN.md) */
+    --surface-paper: light-dark(oklch(0.972 0.007 245), oklch(0.165 0.014 250));
+    --surface-elevated: light-dark(oklch(0.990 0.005 245), oklch(0.215 0.016 250));
+    --ink-primary: light-dark(oklch(0.195 0.018 255), oklch(0.942 0.008 245));
+    --ink-muted: light-dark(oklch(0.465 0.016 252), oklch(0.715 0.012 248));
+    --accent-primary: light-dark(oklch(0.515 0.195 28), oklch(0.675 0.175 28));
+    --accent-ink: light-dark(oklch(0.985 0.006 245), oklch(0.165 0.014 250));
+    --border-hairline: color-mix(in oklch, var(--ink-primary) 14%, var(--surface-paper));
+    --status-danger: light-dark(oklch(0.535 0.205 25), oklch(0.705 0.185 25));
+
+    /* Tipografía */
+    --font-display: 'Space Grotesk', 'Helvetica Neue', sans-serif;
+    --font-body: 'Plus Jakarta Sans', 'Segoe UI', sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+    /* Escala fluida y ritmo */
+    --text-display: clamp(2.25rem, 4.5vw, 4.25rem);
+    --text-h2: clamp(1.5rem, 2.6vw, 2.5rem);
+    --text-body: clamp(1rem, 1.1vw, 1.125rem);
+    --gutter-inline: clamp(1.25rem, 4vw, 3.5rem);
+    --container-max: 80rem;
+    --radius-sm: 0.375rem;
+    --radius-md: 0.625rem;
+
+    /* Tiempos de transición */
+    --ease-artisan: cubic-bezier(0.22, 1, 0.36, 1);
+    --dur-fast: 180ms;
+    --dur-base: 260ms;
+  }
+}
+
+@layer base {
+  body {
+    background-color: var(--surface-paper);
+    color: var(--ink-primary);
+    font-family: var(--font-body);
+    font-size: var(--text-body);
+    line-height: 1.6;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+    margin-block: 0;
+    text-wrap: balance;
+  }
+
+  h1 {
+    font-size: var(--text-display);
+  }
+
+  h2 {
+    font-size: var(--text-h2);
+  }
+
+  p,
+  li {
+    max-inline-size: 65ch;
+    text-wrap: pretty;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: 3px;
+  }
+
+  :target {
+    scroll-margin-block-start: 4rem;
+  }
+}
+
+@layer components {
+  .artisan-shell {
+    inline-size: min(100% - (var(--gutter-inline) * 2), var(--container-max));
+    margin-inline: auto;
+  }
+
+  .artisan-hero {
+    min-block-size: 100dvh;
+    display: grid;
+    align-items: center;
+    padding-block: clamp(2rem, 5vh, 4rem);
+  }
+
+  .artisan-section-lazy {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 700px;
+  }
+
+  .artisan-subgrid-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: clamp(1.25rem, 2.5vw, 2.5rem);
+  }
+
+  .artisan-subgrid-item {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: span 3;
+    border-block-start: 1px solid var(--border-hairline);
+    padding-block-start: 1rem;
+  }
+
+  .artisan-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-block-size: 2.75rem;
+    padding-inline: 1.35rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--accent-primary);
+    background-color: var(--accent-primary);
+    color: var(--accent-ink);
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: transform var(--dur-fast) var(--ease-artisan), background-color var(--dur-fast) var(--ease-artisan);
+  }
+
+  .artisan-btn:hover {
+    transform: translateY(-2px);
+    background-color: color-mix(in oklch, var(--accent-primary) 88%, var(--ink-primary));
+  }
+
+  .artisan-media-frame {
+    overflow: hidden;
+    border-radius: var(--radius-md);
+  }
+
+  .artisan-media-frame > img {
+    inline-size: 100%;
+    block-size: auto;
+    transition: transform var(--dur-base) var(--ease-artisan);
+  }
+
+  .artisan-media-frame:hover > img {
+    transform: scale(1.02);
+  }
+
+  /* Diálogo nativo con @starting-style y allow-discrete */
+  dialog.artisan-dialog {
+    margin: auto;
+    max-inline-size: min(92vw, 36rem);
+    padding: 1.75rem;
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-md);
+    background-color: var(--surface-elevated);
+    color: var(--ink-primary);
+    opacity: 0;
+    transform: translateY(0.5rem);
+    transition:
+      opacity var(--dur-base) var(--ease-artisan),
+      transform var(--dur-base) var(--ease-artisan),
+      display var(--dur-base) allow-discrete,
+      overlay var(--dur-base) allow-discrete;
+  }
+
+  dialog.artisan-dialog[open] {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  @starting-style {
+    dialog.artisan-dialog[open] {
+      opacity: 0;
+      transform: translateY(0.5rem);
+    }
+  }
+
+  dialog.artisan-dialog::backdrop {
+    background-color: color-mix(in oklch, var(--ink-primary) 42%, transparent);
+    backdrop-filter: blur(4px);
+  }
+
+  /* Popover nativo */
+  [popover].artisan-popover {
+    margin: 0;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-sm);
+    background-color: var(--surface-elevated);
+    color: var(--ink-primary);
+    opacity: 0;
+    transition:
+      opacity var(--dur-fast) var(--ease-artisan),
+      display var(--dur-fast) allow-discrete,
+      overlay var(--dur-fast) allow-discrete;
+  }
+
+  [popover].artisan-popover:popover-open {
+    opacity: 1;
+  }
+
+  @starting-style {
+    [popover].artisan-popover:popover-open {
+      opacity: 0;
+    }
+  }
+
+  /* Acordeón nativo con ::details-content e interpolate-size */
+  details.artisan-accordion {
+    border-block-end: 1px solid var(--border-hairline);
+    padding-block: 0.85rem;
+  }
+
+  details.artisan-accordion::details-content {
+    block-size: 0;
+    overflow: hidden;
+    transition:
+      block-size var(--dur-base) var(--ease-artisan),
+      content-visibility var(--dur-base) allow-discrete;
+  }
+
+  details.artisan-accordion[open]::details-content {
+    block-size: auto;
+  }
+
+  /* Formularios nativos */
+  textarea.artisan-field {
+    field-sizing: content;
+    min-block-size: 3.5rem;
+    max-block-size: 16rem;
+  }
+
+  :is(input, select, textarea).artisan-field:user-invalid {
+    border-color: var(--status-danger);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

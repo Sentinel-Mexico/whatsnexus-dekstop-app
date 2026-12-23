@@ -1,0 +1,241 @@
+{
+  "version": "2.0.0",
+  "mandatory_media_dirs": ["img", "video", "audio", "icons"],
+  "project_types": {
+    "website": {
+      "label_es": "Website (Landing, Corporativo, Editorial, E-commerce, Docs)",
+      "label_en": "Website (Landing, Corporate, Editorial, E-commerce, Docs)",
+      "has_ui": true,
+      "default_workspaces": ["root"],
+      "src_subdirs": [
+        "pages",
+        "sections",
+        "components",
+        "content",
+        "seo",
+        "utils",
+        "img",
+        "video",
+        "audio",
+        "icons"
+      ],
+      "root_extra_dirs": ["public", "docs"],
+      "grill_questions": [
+        {
+          "id": "rendering_strategy",
+          "question": "¿Cuál será la estrategia de entrega y renderizado (SSG estático, SSR dinámico o ISR híbrido)?",
+          "recommended": "SSG/ISR híbrido (Astro o Next.js) para máxima velocidad de carga (Core Web Vitals) y indexación SEO/AEO inmediata."
+        },
+        {
+          "id": "content_source",
+          "question": "¿De dónde vendrá el contenido (Markdown/MDX en el repo, Headless CMS o API externa)?",
+          "recommended": "Colecciones tipadas en `src/content/` (MDX/JSON) versionadas en Git si el equipo es técnico, o Headless CMS con caché estático si editan no-técnicos."
+        },
+        {
+          "id": "conversion_goal",
+          "question": "¿Cuál es la acción crítica número 1 que debe ejecutar el visitante en los primeros 10 segundos?",
+          "recommended": "Un único CTA primario above-the-fold sin distracciones ni formularios de más de 3 campos."
+        }
+      ]
+    },
+    "webapp": {
+      "label_es": "WebApp (SaaS, PWA, Dashboard, Plataforma Interactiva)",
+      "label_en": "WebApp (SaaS, PWA, Dashboard, Interactive Platform)",
+      "has_ui": true,
+      "default_workspaces": ["root"],
+      "src_subdirs": [
+        "app",
+        "modules",
+        "components",
+        "hooks",
+        "services",
+        "store",
+        "guards",
+        "workers",
+        "types",
+        "utils",
+        "img",
+        "video",
+        "audio",
+        "icons"
+      ],
+      "root_extra_dirs": ["public", "tests", "docs"],
+      "grill_questions": [
+        {
+          "id": "tenancy_and_auth",
+          "question": "¿El modelo de usuarios es individual (B2C) o multi-organización con roles y permisos (B2B Multi-tenant)?",
+          "recommended": "Diseñar el esquema con `workspace_id` / `tenant_id` desde el día 1 en `src/guards/` evita reescribir toda la base de datos cuando un cliente pida equipos."
+        },
+        {
+          "id": "state_and_offline",
+          "question": "¿La WebApp necesita funcionar sin conexión (Offline-First / PWA con Service Workers en `src/workers/`) o requiere conexión constante en tiempo real?",
+          "recommended": "Cache optimista de lectura + cola de sincronización en `src/workers/` para acciones críticas, evitando pérdida de trabajo ante micro-cortes de red."
+        },
+        {
+          "id": "data_boundary",
+          "question": "¿La WebApp tendrá su propio backend integrado (Fullstack Next.js/Remix) o consumirá una API separada?",
+          "recommended": "Si solo sirve a esta WebApp, usa rutas BFF/Server Actions tipadas; si también alimentará apps móviles/TV/relojes, sepárala en un workspace `api/`."
+        }
+      ]
+    },
+    "mobile_app": {
+      "label_es": "App Nativa / Multiplataforma (Celulares, Tabletas, TV, Relojes)",
+      "label_en": "Native / Cross-Platform App (Phones, Tablets, TV, Watches)",
+      "has_ui": true,
+      "default_workspaces": ["root"],
+      "src_subdirs": [
+        "screens",
+        "navigation",
+        "components",
+        "state",
+        "services",
+        "native-bridges",
+        "storage",
+        "hooks",
+        "img",
+        "video",
+        "audio",
+        "icons"
+      ],
+      "root_extra_dirs": ["tests", "docs"],
+      "grill_questions": [
+        {
+          "id": "native_hardware",
+          "question": "¿Qué sensores o APIs nativas del dispositivo son indispensables (biometría, cámara, GPS en segundo plano, Bluetooth/NFC, notificaciones push, HealthKit)?",
+          "recommended": "Aislar todos los permisos y sensores dentro de `src/native-bridges/` con interfaces mockeables para poder probar la app sin depender del hardware físico."
+        },
+        {
+          "id": "local_persistence",
+          "question": "¿Qué datos deben persistir encriptados localmente en el dispositivo (`src/storage/`) cuando no hay señal?",
+          "recommended": "SQLite/MMKV local para estado de interfaz y Keychain/Keystore seguro exclusivamente para tokens de sesión."
+        }
+      ]
+    },
+    "desktop_app": {
+      "label_es": "Aplicación de Escritorio (Electron, Tauri, PyQt6)",
+      "label_en": "Desktop Application (Electron, Tauri, PyQt6)",
+      "has_ui": true,
+      "default_workspaces": ["root"],
+      "src_subdirs": [
+        "main-process",
+        "preload",
+        "renderer",
+        "ipc",
+        "windows",
+        "native-menus",
+        "services",
+        "storage",
+        "img",
+        "video",
+        "audio",
+        "icons"
+      ],
+      "root_extra_dirs": ["build-resources", "tests", "docs"],
+      "grill_questions": [
+        {
+          "id": "ipc_security",
+          "question": "¿Qué operaciones del sistema operativo (archivos locales, puertos serie, procesos hijos) ejecutará el proceso nativo?",
+          "recommended": "Bloquear acceso directo del renderer al SO; exponer únicamente contratos IPC tipados y validados por lista blanca en `src/ipc/` y `src/preload/`."
+        },
+        {
+          "id": "auto_update_offline",
+          "question": "¿Cómo se distribuirán las actualizaciones (auto-updater firmado, instalador offline empresarial o tiendas)?",
+          "recommended": "Canal de auto-actualización firmado conectado a releases semánticos (`semver-governor`) con respaldo de base de datos local antes de migrar."
+        }
+      ]
+    },
+    "api_backend": {
+      "label_es": "API / Backend / Microservicio / CLI",
+      "label_en": "API / Backend / Microservice / CLI",
+      "has_ui": false,
+      "default_workspaces": ["root"],
+      "src_subdirs": [
+        "routes",
+        "controllers",
+        "domain",
+        "services",
+        "repositories",
+        "middlewares",
+        "schemas",
+        "jobs",
+        "config",
+        "utils"
+      ],
+      "root_extra_dirs": ["migrations", "tests", "docs"],
+      "grill_questions": [
+        {
+          "id": "api_contract",
+          "question": "¿Qué protocolo expondrá el servicio (REST OpenAPI, GraphQL, gRPC, WebSockets o CLI) y quiénes son sus consumidores?",
+          "recommended": "Validación estricta de esquemas de entrada/salida en `src/schemas/` (Zod/Pydantic) con generación automática de contrato OpenAPI."
+        },
+        {
+          "id": "idempotency_and_queues",
+          "question": "¿Existen tareas pesadas o pagos que deban procesarse en segundo plano (`src/jobs/`) con claves de idempotencia?",
+          "recommended": "Desacoplar cualquier operación >300ms hacia `src/jobs/` y exigir `Idempotency-Key` en mutaciones críticas."
+        }
+      ]
+    },
+    "hybrid_ecosystem": {
+      "label_es": "Ecosistema Híbrido / Monorepo (Frontend + Backend + API + Dispositivos)",
+      "label_en": "Hybrid Ecosystem / Monorepo (Frontend + Backend + API + Devices)",
+      "has_ui": true,
+      "default_workspaces": ["frontend", "backend", "api"],
+      "src_subdirs": [
+        "modules",
+        "components",
+        "services",
+        "types",
+        "utils",
+        "img",
+        "video",
+        "audio",
+        "icons"
+      ],
+      "root_extra_dirs": ["packages/shared-core", "docs", "tests"],
+      "grill_questions": [
+        {
+          "id": "workspace_contracts",
+          "question": "¿Cómo compartirán tipos, validaciones y constantes entre `frontend`, `backend`, `api` y los dispositivos móviles/TV/reloj?",
+          "recommended": "Centralizar contratos de datos y esquemas puros en `packages/shared-core/`, manteniendo `/locale/` y `/styles/` aislados por entorno."
+        }
+      ]
+    }
+  },
+  "device_overlays": {
+    "phone": {
+      "label_es": "Celular (iOS / Android — 320px a 480px)",
+      "extra_src_dirs": ["navigation/bottom-tabs", "gestures"],
+      "css_overlay_file": "device-phone.css",
+      "css_rules": "/* Phone Overlay: Safe-Area Notch & Thumb-Zone Bottom Bar */\n@layer layouts {\n  .phone-bottom-bar { position: fixed; bottom: 0; inset-inline: 0; padding-bottom: env(safe-area-inset-bottom, 0px); z-index: var(--z-index-sticky); }\n  .phone-touch-list > * { min-height: 2.75rem; }\n}\n",
+      "grill_question": "Para Celular (`phone`): ¿La navegación principal irá en la zona del pulgar (Bottom Tab Bar de 3–5 destinos) y qué gestos rápidos requieren soporte?"
+    },
+    "tablet": {
+      "label_es": "Tableta / Plegable (iPad / Android Tablet — 600px a 1024px)",
+      "extra_src_dirs": ["layouts/split-view", "navigation/rail"],
+      "css_overlay_file": "device-tablet.css",
+      "css_rules": "/* Tablet Overlay: Master-Detail Split View & Navigation Rail */\n@layer layouts {\n  @media (min-width: 768px) and (max-width: 1199.98px) {\n    .tablet-split-view { display: grid; grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr); gap: var(--space-lg); }\n    .tablet-nav-rail { width: 4.5rem; display: flex; flex-direction: column; align-items: center; }\n  }\n}\n",
+      "grill_question": "Para Tableta (`tablet`): ¿Aprovecharemos el ancho extra con vista dividida (Master-Detail: lista a la izquierda y detalle a la derecha) y Navigation Rail lateral?"
+    },
+    "desktop": {
+      "label_es": "Computadora / Escritorio / Web Ancha (1024px a 4K)",
+      "extra_src_dirs": ["shortcuts", "layouts/multi-pane"],
+      "css_overlay_file": "device-desktop.css",
+      "css_rules": "/* Desktop Overlay: Multi-Pane Workspace & Fine Pointer States */\n@layer layouts {\n  @media (min-width: 1024px) {\n    .desktop-three-pane { display: grid; grid-template-columns: 16rem minmax(0, 1fr) 20rem; gap: var(--space-lg); }\n  }\n}\n",
+      "grill_question": "Para Escritorio (`desktop`): ¿Incluiremos atajos de teclado (`Cmd/Ctrl+K`) y paneles laterales colapsables para usuarios avanzados?"
+    },
+    "tv": {
+      "label_es": "Televisión Inteligente / Smart TV (Apple TV, Google TV, Tizen, webOS)",
+      "extra_src_dirs": ["tv-leanback", "navigation/spatial-dpad"],
+      "css_overlay_file": "device-tv-10ft.css",
+      "css_rules": "/* Smart TV 10-Foot UI Overlay: 5% Overscan Safe Area & High-Visibility D-Pad Focus Ring */\n@layer layouts {\n  .tv-overscan-stage { padding: 5vh 5vw; min-height: 100dvh; font-size: clamp(1.35rem, 1.8vw, 2rem); }\n  .tv-focusable:focus, .tv-focusable:focus-visible { outline: 4px solid var(--accent-primary) !important; outline-offset: 6px !important; transform: scale(1.04); box-shadow: var(--shadow-lg); z-index: var(--z-index-sticky); }\n}\n",
+      "grill_question": "Para Smart TV (`tv` - Interfaz a 3 metros): No hay mouse ni pantalla táctil. ¿Cómo se organizará la cuadrícula para navegación con flechas del control remoto (D-Pad: Arriba/Abajo/Izquierda/Derecha/OK/Atrás)?"
+    },
+    "watch": {
+      "label_es": "Reloj Inteligente / Smartwatch (watchOS / Wear OS — 160px a 240px)",
+      "extra_src_dirs": ["watch-glanceable", "sensors/crown-rotary"],
+      "css_overlay_file": "device-watch-glanceable.css",
+      "css_rules": "/* Smartwatch Glanceable Overlay: True-Black OLED Saver & Circular/Rectangular Safe Inset */\n@layer layouts {\n  @media (max-width: 280px) {\n    :root, body, .watch-oled-stage { background-color: #000000 !important; color: #FFFFFF !important; overflow-x: clip; }\n    .watch-circular-safe { padding: 14%; text-align: center; display: flex; flex-direction: column; gap: 0.5rem; }\n    .watch-action-btn { width: 100%; min-height: 2.75rem; border-radius: 9999px; font-weight: 600; }\n  }\n}\n",
+      "grill_question": "Para Reloj Inteligente (`watch`): El usuario mira la muñeca menos de 5 segundos. ¿Cuáles son las 1 o 2 micro-acciones o métricas de vistazo rápido que mostrará el reloj sin depender del teclado?"
+    }
+  }
+}

@@ -1,5 +1,18 @@
+# Dependencies & Build Artifacts
 node_modules/
-.DS_Store
 dist/
+dist-web/
+out/
+src-tauri/target/
+
+# Environment & Secrets
+.env
+.env.*
+
+# Logs & Temp Files
 *.log
 *~lock~*
+
+# OS Files
+.DS_Store
+Thumbs.db

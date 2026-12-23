@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://github.com https://web.whatsapp.com;">
   <title>WhatsNexus</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="../../styles/index.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -103,6 +103,42 @@
               <div class="panel-header">
                 <h3 data-i18n="heading_accounts">Gestión de Cuentas</h3>
                 <p class="panel-desc" data-i18n="desc_accounts">Administra tus perfiles de WhatsApp, cambia sus nombres o activa el modo No Molestar.</p>
+              </div>
+              <div class="setting-card memory-status-card" id="memory-status-card">
+                <div class="memory-metrics-row">
+                  <div class="memory-metric">
+                    <span class="memory-metric-label"><i class="fa-solid fa-memory"></i> RAM Total</span>
+                    <span class="memory-metric-value" id="memory-total-value">— MB</span>
+                  </div>
+                  <div class="memory-metric">
+                    <span class="memory-metric-label"><i class="fa-solid fa-bolt"></i> Activas</span>
+                    <span class="memory-metric-value" id="memory-active-count">0</span>
+                  </div>
+                  <div class="memory-metric">
+                    <span class="memory-metric-label"><i class="fa-solid fa-moon"></i> Hibernadas</span>
+                    <span class="memory-metric-value" id="memory-hibernated-count">0</span>
+                  </div>
+                </div>
+                <div class="setting-row hibernation-timeout-row">
+                  <div class="setting-info">
+                    <label for="hibernation-timeout-select">Hibernación automática</label>
+                    <p class="setting-hint">Destruye el WebView inactivo para liberar RAM del sistema (las sesiones se conservan).</p>
+                  </div>
+                  <div class="custom-select-wrapper" id="custom-hibernation-timeout-select-wrapper">
+                    <div class="custom-select-trigger" id="hibernation-timeout-select-trigger" tabindex="0">
+                      <span id="hibernation-timeout-select-label">10 min</span>
+                      <i class="fa-solid fa-chevron-down custom-select-arrow"></i>
+                    </div>
+                    <div class="custom-select-options dropdown-menu" id="hibernation-timeout-select-options"></div>
+                    <select id="hibernation-timeout-select" class="styled-select" style="display: none;">
+                      <option value="5">5 min</option>
+                      <option value="10" selected>10 min</option>
+                      <option value="20">20 min</option>
+                      <option value="30">30 min</option>
+                      <option value="0">Desactivada</option>
+                    </select>
+                  </div>
+                </div>
               </div>
               <ul id="settings-account-list" class="settings-accounts">
                 <!-- Renderizado dinámico -->
@@ -686,7 +722,7 @@
               <!-- Cabecera de la App (Centrado) -->
               <div class="about-header-card">
                 <div class="about-logo-wrapper">
-                  <img src="../assets/img/whatsnexus-logo.svg" alt="WhatsNexus" class="about-app-logo">
+                  <img src="../icons/whatsnexus-logo.svg" alt="WhatsNexus" class="about-app-logo">
                 </div>
                 <h2 class="about-app-title">WhatsNexus</h2>
                 <p class="about-app-version" id="about-app-version"></p>
@@ -719,19 +755,19 @@
                     <span class="about-spec-value" id="about-spec-arch">—</span>
                   </div>
                   <div class="about-spec-item">
-                    <span class="about-spec-label">Electron</span>
+                    <span class="about-spec-label">Runtime</span>
                     <span class="about-spec-value" id="about-spec-electron">—</span>
                   </div>
                   <div class="about-spec-item">
-                    <span class="about-spec-label">Chromium</span>
+                    <span class="about-spec-label">WebView</span>
                     <span class="about-spec-value" id="about-spec-chromium">—</span>
                   </div>
                   <div class="about-spec-item">
-                    <span class="about-spec-label">Node.js</span>
+                    <span class="about-spec-label">Core</span>
                     <span class="about-spec-value" id="about-spec-node">—</span>
                   </div>
                   <div class="about-spec-item">
-                    <span class="about-spec-label">V8</span>
+                    <span class="about-spec-label">Engine</span>
                     <span class="about-spec-value" id="about-spec-v8">—</span>
                   </div>
                 </div>
@@ -874,9 +910,9 @@
         </div>
       </section>
 
-      <!-- Doom Easter Egg Full-Window View -->
+      <!-- Doom Easter Egg Full-Window View (lazy iframe mounted only while open) -->
       <section id="doom-view" class="doom-view hidden">
-        <webview id="doom-webview" src="about:blank" webpreferences="contextIsolation=true" allowpopups="false"></webview>
+        <div id="doom-frame-host" class="doom-frame-host"></div>
       </section>
 
       <!-- Network Offline Overlay (Escenarios A y B con Easter Egg T-Rex) -->
@@ -1024,6 +1060,7 @@
     </div>
   </div>
 
+  <script src="../preload/tauri-bridge.js"></script>
   <script src="renderer.js"></script>
 </body>
 </html>

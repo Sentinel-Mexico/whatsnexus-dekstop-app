@@ -1,6 +1,20 @@
 # Development Changelog (`changelog-dev.md`)
 
-This changelog records all granular updates, bug fixes, refactorings, and feature iterations developed on the `Dev` branch. Each version bump in `package.json` is documented here as it happens.
+This changelog records all granular updates, bug fixes, refactorings, and feature iterations developed on the `dev` branch. Each version bump in `package.json` is documented here as it happens.
+
+## [3.0.0] - 2026-12-23
+
+### Active Iteration & Deliverables (MAJOR — Rust + Tauri v2)
+- **Full Electron → Rust + Tauri v2 Migration (`feat/tauri-v2`):** Replaced Electron runtime with a modular Rust backend (`src-tauri/`) using isolated native OS child WebViews (`WebKitGTK` on Linux, `WebView2` on Windows, `WKWebView` on macOS) with per-account persistent `data_directory`. Eliminated bundled Chromium and Node.js runtime bloat (removed 336 npm packages; optimized stripped LTO release binary is ~19 MB). Legacy Electron codebase preserved on `legacy/electron`.
+- **Aggressive RAM Optimization:** Implemented lazy startup (only the active account opens a WebView at launch; inactive accounts remain at `0 MB`), configurable auto-hibernation (`5 / 10 / 20 / 30 min` or disabled, defaulting to `10 min`), manual **Hibernar** button per account calling `webview.close()`, live RSS memory readout (host + child WebViews), and lazy Freedoom `<iframe>` teardown on close.
+- **Sentinel México Standard (`v2.20.0`) Adaptation:** Installed `.agents/rules.md`, `.agents/sentinel-standard.md`, and 17 official Cluster skills; persisted `.agent/project-blueprint.json`, `i18n-config.json`, and `theme-style-config.json`; reorganized repository to canonical `desktop_app` layout (`locale/`, `styles/`, `src/img/`, `src/icons/`, `build/`, `public/`); converted logo rasters to WebP; added 7.5s branded splash loader; added 5-language READMEs (`en`, `es`, `fr`, `ru`, `zh`), `GLOSSARY.md`, `version.txt`, `public/version.txt`, and automated test suite (`tests/verify-app.js` + `cargo test`).
+- **CI/CD & Canonical Releases API:** Replaced Electron Builder workflow with multi-OS `tauri-apps/tauri-action` pipeline in `.github/workflows/build.yml` and updated updater endpoints to the canonical `https://api.github.com/repos/Sentinel-Mexico/whatsnexus-dekstop-app/releases/latest` URL (HTTP 200).
+- **Version Parity Synchronization:** Bumped SemVer from `2.5.0` to `3.0.0` across `package.json`, `package-lock.json`, `src-tauri/Cargo.toml`, `src-tauri/Cargo.lock`, `src-tauri/tauri.conf.json`, `version.txt`, `public/version.txt`, `src/preload/tauri-bridge.js`, `src/renderer/renderer.js`, and all 5 `README*.md`.
+
+### Recent Commits
+- merge: integrate Rust + Tauri v2 migration (feat/tauri-v2) into dev (6e672f3)
+- feat(tauri): migrate WhatsNexus Desktop from Electron to Rust + Tauri v2 with aggressive RAM hibernation (6c6fd28)
+- chore(sentinel): adapt Electron desktop repository to Sentinel standard (5bc1a0c)
 
 ## [2.5.0] - 2026-11-12
 

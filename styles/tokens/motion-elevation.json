@@ -1,0 +1,25 @@
+{
+  "duration": {
+    "instant": "75ms",
+    "fast": "150ms",
+    "normal": "220ms",
+    "smooth": "280ms",
+    "slow": "350ms"
+  },
+  "easing": {
+    "standard": "cubic-bezier(0.22, 1, 0.36, 1)",
+    "out": "cubic-bezier(0.16, 1, 0.3, 1)",
+    "in": "cubic-bezier(0.32, 0, 0.67, 0)",
+    "in_out": "cubic-bezier(0.4, 0, 0.2, 1)",
+    "spring": "cubic-bezier(0.34, 1.56, 0.64, 1)"
+  },
+  "scale": {
+    "press": "0.97",
+    "hover_subtle": "1.015"
+  },
+  "shadow": {
+    "sm": "0 1px 2px 0 rgba(0, 0, 0, 0.08)",
+    "md": "0 6px 16px -4px rgba(0, 0, 0, 0.14)",
+    "lg": "0 16px 32px -8px rgba(0, 0, 0, 0.22)"
+  }
+}

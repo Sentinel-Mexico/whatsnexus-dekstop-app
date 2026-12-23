@@ -1,7 +1,7 @@
 # Theme & Color Palette Rules 🎨
 
 > **SUBORDINATION NOTICE:**
-> This rule is strictly subordinate to the **Global Agent Engineering & Operational Governance** (`antigravity-global-engineering-governance`). It specifies the WhatsNexus domain rules for modular color schemes adhering to Global Phase 2 (`src/themes/`). In the event of any conflict, the Global Governance takes absolute precedence.
+> This rule is strictly subordinate to the **Global Agent Engineering & Operational Governance** (`antigravity-global-engineering-governance`). It specifies the WhatsNexus domain rules for modular color schemes adhering to Global Phase 2 (`styles/palettes/`). In the event of any conflict, the Global Governance takes absolute precedence.
 
 ---
 
@@ -34,15 +34,15 @@ The palette selection dropdown (`#palette-select` in `src/renderer/index.html`) 
 
 ## 2. Category Access Control & Security
 
-In `src/main.js`, the startup scanner (`load-themes`) enforces category authorization:
+In `src/main-process/main.js`, the startup scanner (`load-themes`) enforces category authorization:
 - Only built-in whitelisted palettes are permitted to claim Tier 1 (`own`) or Tier 2 (`custom`).
 - Any external or unwhitelisted JSON theme attempting to declare `own` or `custom` is defensively and automatically demoted to `community` (Tier 5).
 
 ---
 
-## 3. Theme File Structure (`src/themes/<id>.json`)
+## 3. Theme File Structure (`styles/palettes/<id>.json`)
 
-All themes are defined as individual, modular JSON files located in `src/themes/`. **Never hardcode theme styles in `src/renderer/style.css`.**
+All themes are defined as individual, modular JSON files located in `styles/palettes/`. **Never hardcode theme styles in `styles/components/renderer.css`.**
 
 Each theme file must strictly follow this JSON schema:
 
@@ -103,13 +103,13 @@ The runtime engine automatically computes derived variables (`--bg-surface`, `--
 When instructed to add a new theme or color palette:
 
 1. **Create the Theme JSON:**
-   - Create `src/themes/<id>.json` conforming to the JSON schema.
+   - Create `styles/palettes/<id>.json` conforming to the JSON schema.
    - Assign the proper `category` (`own`, `custom`, `messaging`, `pop_culture`, or `community`).
    - Define custom or generic switch labels in `labels.light` and `labels.dark` (do **NOT** hardcode labels in `renderer.js`).
 2. **Do Not Touch `style.css` for Tokens:**
    - The theme engine injects tokens directly into `:root` via `document.documentElement.style.setProperty()` at runtime.
 3. **100% i18n Parity Across All 55 Languages:**
-   - The key declared in `nameKey` (e.g. `palette_<id>`) must be inserted across **all 55 JSON files** in `src/locales/` without English fallbacks, adhering strictly to [`rules/i18n.md`](i18n.md).
+   - The key declared in `nameKey` (e.g. `palette_<id>`) must be inserted across **all 55 JSON files** in `locale/` without English fallbacks, adhering strictly to [`rules/i18n.md`](i18n.md).
 4. **Validation:**
-   - Verify that the new JSON file parses without error (`node -e "JSON.parse(fs.readFileSync('src/themes/<id>.json'))"`).
+   - Verify that the new JSON file parses without error (`node -e "JSON.parse(fs.readFileSync('styles/palettes/<id>.json'))"`).
    - Verify that `load-themes` in `main.js` loads the new theme without triggering a warning.

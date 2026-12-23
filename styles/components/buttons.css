@@ -1,0 +1,7 @@
+@layer components {
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-xs); padding: var(--space-sm) var(--space-lg); min-height: 2.5rem; border-radius: var(--radius-md); font-weight: var(--font-weight-medium); font-size: var(--font-size-sm); border: var(--border-width-hairline) solid transparent; cursor: pointer; transition: transform var(--duration-fast) var(--easing-standard), background-color var(--duration-fast) var(--easing-standard); }
+  .btn-primary { background-color: var(--accent-primary); color: var(--ink-inverse); }
+  .btn-primary:hover { background-color: var(--accent-primary-hover); transform: translateY(-1px); }
+  .btn-secondary { background-color: var(--surface-elevated); color: var(--ink-primary); border-color: var(--border-default); }
+  .btn:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: 2px; }
+}

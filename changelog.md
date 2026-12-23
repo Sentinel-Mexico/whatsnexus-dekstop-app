@@ -6,6 +6,38 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ---
 
+## [3.0.0] - 2026-12-23
+
+### Major Release — Rust + Tauri v2 Architecture
+WhatsNexus Desktop **v3.0.0** is a major architectural release replacing Electron with **Rust + Tauri v2**, delivering dramatically lower disk footprint, faster startup, and aggressive RAM savings while preserving 100% of WhatsNexus's brand identity, colors, 16 palettes, and 55 languages.
+
+### Added
+- **Rust + Tauri v2 Backend (`src-tauri/`):** Modular native host (`lib.rs`, `commands.rs`, `webviews.rs`, `guest_script.rs`, `security.rs`, `state.rs`, `tray.rs`) running isolated OS WebViews (`WebKitGTK`, `WebView2`, `WKWebView`) with persistent per-account `data_directory`.
+- **Aggressive RAM Management:**
+  - **Lazy Startup:** Only the active account launches a WebView on startup; inactive accounts start hibernated (`0 MB` guest RAM).
+  - **Configurable Auto-Hibernation:** Select `5 min`, `10 min` (default), `20 min`, `30 min`, or disabled in **Accounts** settings.
+  - **Manual Hibernate Button:** One-click **Hibernar** control per active account card that closes and destroys the OS WebView instance (`webview.close()`) immediately.
+  - **Live RSS Memory Monitor:** Displays real-time total RAM usage (host + active WebView processes) alongside active/hibernated account counts.
+- **7.5s Branded Splash Loader:** Updated startup screen with 6 rotating status phases, live version badge, progress bar, and footer.
+- **Sentinel México Governance & Multilingual Docs:** Adopted canonical `desktop_app` layout (`locale/`, `styles/`, `src/img/`, `src/icons/`, `build/`, `public/`), 17 Cluster skills, `GLOSSARY.md`, `version.txt`, `public/version.txt`, 5-language READMEs (`en`, `es`, `fr`, `ru`, `zh`), and automated test suite (`tests/verify-app.js` + `cargo test`).
+
+### Changed
+- **Freedoom WASM Easter Egg:** Now loads lazily inside an `<iframe>` that is destroyed immediately upon closing the view to reclaim WASM memory.
+- **Multi-OS CI/CD Pipeline:** Migrated `.github/workflows/build.yml` to `tauri-apps/tauri-action` across Linux, Windows, and macOS.
+- **Canonical Releases API:** Updated in-app update checker to `https://api.github.com/repos/Sentinel-Mexico/whatsnexus-dekstop-app/releases/latest` (HTTP 200).
+- **WebP Brand Assets:** Converted non-tray raster logo PNGs to `.webp` while preserving `icon.png`, tray PNGs, and SVG vectors.
+
+### Performance
+- Removed bundled Chromium and Node.js runtimes (336 Electron/Node packages eliminated).
+- Optimized release binary (`lto`, `strip`, `opt-level = "s"`) reduced to **~19 MB**.
+
+### Security
+- Enforced strict external URL allowlist (`http:`/`https:` public hosts only; blocks embedded credentials, `localhost`, loopback, link-local, and RFC1918 private ranges).
+- Preserved guest notification privacy filters, DND, selective audio muting, WebRTC API shielding, and Deny-by-Default permission controls.
+
+### Removed
+- Removed Electron runtime dependencies, `electron-builder` scripts, legacy preload scripts, and `<webview>` DOM tags. The prior Electron codebase remains archived on the `legacy/electron` branch.
+
 ## [2.5.0] - 2026-11-12
 
 ### Releases & Features

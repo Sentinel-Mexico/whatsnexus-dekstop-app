@@ -25,12 +25,15 @@ pub fn build_guest_init_script(
   let isDarkMode = {dark_mode};
   let webrtcShield = {webrtc_shield};
   let isTabActive = true;
-  let lastProfilePic = null;
+  let lastProfileSrc = null;
+  let lastReportedAvatar = null;
   let lastProfileName = null;
   let observer = null;
   let intervalId = null;
-  let attempts = 0;
-  const MAX_ATTEMPTS = 30;
+  let captureInFlight = false;
+  let postLoginAttempts = 0;
+  const MAX_POST_LOGIN_ATTEMPTS = 60;
+  const MAX_AVATAR_DATA_BYTES = 240 * 1024;
   const activePermissionStatuses = [];
 
   let notificationSettings = {notif_json};
@@ -41,6 +44,10 @@ pub fn build_guest_init_script(
       const t = window.__TAURI__;
       if (t && t.core && typeof t.core.invoke === 'function') {{
         return t.core.invoke(cmd, args).catch(() => {{}});
+      }}
+      const ti = window.__TAURI_INTERNALS__;
+      if (ti && typeof ti.invoke === 'function') {{
+        return ti.invoke(cmd, args).catch(() => {{}});
       }}
     }} catch (_) {{}}
     return Promise.resolve();
@@ -111,7 +118,10 @@ pub fn build_guest_init_script(
       else if (channel === 'update-notification-settings' || channel === 'notifications:updated') updatePreloadNotifications(payload);
       else if (channel === 'update-permission-settings' || channel === 'permissions:updated') updatePreloadPermissions(payload);
       else if (channel === 'set-dark-mode') applyThemeToGuest(!!payload);
-      else if (channel === 'set-tab-active') isTabActive = !!payload;
+      else if (channel === 'set-tab-active') {{
+        isTabActive = !!payload;
+        if (isTabActive) setTimeout(extractProfile, 600);
+      }}
       else if (channel === 'set-webrtc-shield') webrtcShield = !!payload;
     }}
   }});
@@ -297,18 +307,158 @@ pub fn build_guest_init_script(
     return !!el.closest('[aria-label*="Meta AI" i], [data-testid*="meta-ai" i], [title*="Meta AI" i]');
   }}
 
+  function isWhatsAppInternalUrl(raw) {{
+    try {{
+      const parsed = new URL(raw, window.location.href);
+      const h = (parsed.hostname || '').toLowerCase();
+      return h === 'web.whatsapp.com' || h === 'whatsapp.net' || h.endsWith('.whatsapp.net');
+    }} catch (_) {{
+      return false;
+    }}
+  }}
+
+  function isCandidateProfileImg(img) {{
+    if (!img || !img.src) return false;
+    if (img.src.startsWith('data:image/svg+xml')) return false;
+    if (isMetaAiElement(img)) return false;
+    if (img.closest('#pane-side, #main')) return false;
+    if (img.naturalWidth > 0 && img.naturalWidth < 20) return false;
+    return true;
+  }}
+
+  function findOwnProfileImage() {{
+    const selectors = [
+      '[data-testid="menu-bar-user-avatar"] img',
+      '[data-testid="chatlist-header"] button img',
+      'button[aria-label*="Profile" i] img',
+      'button[aria-label*="Perfil" i] img',
+      'button[aria-label*="Profil" i] img',
+      'button[aria-label*="Профиль" i] img',
+      'header button img',
+      'nav button img'
+    ];
+    for (const sel of selectors) {{
+      for (const img of document.querySelectorAll(sel)) {{
+        if (isCandidateProfileImg(img)) return img;
+      }}
+    }}
+    // Language-agnostic structural fallback: left navigation rail / header outside chat list
+    const railCandidates = document.querySelectorAll('header img, nav img, [role="navigation"] img');
+    for (const img of railCandidates) {{
+      if (!isCandidateProfileImg(img)) continue;
+      const rect = img.getBoundingClientRect();
+      if (rect.width >= 20 && rect.width <= 72 && rect.left < 120) {{
+        return img;
+      }}
+    }}
+    return null;
+  }}
+
+  function drawToDataUrl(imageEl) {{
+    const size = 96;
+    const nw = imageEl.naturalWidth || imageEl.width || size;
+    const nh = imageEl.naturalHeight || imageEl.height || size;
+    const side = Math.min(nw, nh);
+    const sx = Math.max(0, (nw - side) / 2);
+    const sy = Math.max(0, (nh - side) / 2);
+    const canvas = document.createElement('canvas');
+    canvas.width = size;
+    canvas.height = size;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(imageEl, sx, sy, side, side, 0, 0, size, size);
+    const webp = canvas.toDataURL('image/webp', 0.85);
+    if (webp && webp.startsWith('data:image/webp;base64,') && webp.length <= MAX_AVATAR_DATA_BYTES) {{
+      return webp;
+    }}
+    const png = canvas.toDataURL('image/png');
+    if (png && png.startsWith('data:image/png;base64,') && png.length <= MAX_AVATAR_DATA_BYTES) {{
+      return png;
+    }}
+    return null;
+  }}
+
+  function captureAvatarDataUrl(img, cb) {{
+    const src = img.src;
+    if (!src) return cb(null);
+
+    try {{
+      const direct = drawToDataUrl(img);
+      if (direct) return cb(direct);
+    }} catch (_) {{}}
+
+    if (src.startsWith('blob:')) {{
+      fetch(src)
+        .then((r) => r.blob())
+        .then((blob) => new Promise((resolve, reject) => {{
+          const reader = new FileReader();
+          reader.onload = () => resolve(typeof reader.result === 'string' ? reader.result : null);
+          reader.onerror = reject;
+          reader.readAsDataURL(blob);
+        }}))
+        .then((dataUrl) => {{
+          if (!dataUrl) return cb(null);
+          const fresh = new Image();
+          fresh.onload = () => {{
+            try {{
+              const compressed = drawToDataUrl(fresh);
+              if (compressed) return cb(compressed);
+            }} catch (_) {{}}
+            if (/^data:image\/(png|jpeg|webp);base64,/i.test(dataUrl) && dataUrl.length <= MAX_AVATAR_DATA_BYTES) {{
+              return cb(dataUrl);
+            }}
+            cb(null);
+          }};
+          fresh.onerror = () => cb(null);
+          fresh.src = dataUrl;
+        }})
+        .catch(() => cb(null));
+      return;
+    }}
+
+    if (src.startsWith('https://')) {{
+      const corsImg = new Image();
+      corsImg.crossOrigin = 'anonymous';
+      corsImg.onload = () => {{
+        try {{
+          const compressed = drawToDataUrl(corsImg);
+          if (compressed) return cb(compressed);
+        }} catch (_) {{}}
+        cb(isWhatsAppInternalUrl(src) ? src : null);
+      }};
+      corsImg.onerror = () => cb(isWhatsAppInternalUrl(src) ? src : null);
+      corsImg.src = src;
+      return;
+    }}
+
+    if (/^data:image\/(png|jpeg|webp);base64,/i.test(src) && src.length <= MAX_AVATAR_DATA_BYTES) {{
+      return cb(src);
+    }}
+    cb(null);
+  }}
+
   function extractProfile() {{
     try {{
-      const selectors = ['button[aria-label*="Profile" i] img', 'button[aria-label*="Perfil" i] img', '[data-testid="chatlist-header"] button img', 'header button img', 'header img[src*="pps.whatsapp.net"]'];
-      for (const sel of selectors) {{
-        for (const img of document.querySelectorAll(sel)) {{
-          if (img && img.src && !isMetaAiElement(img)) {{
-            if (img.src !== lastProfilePic) {{
-              lastProfilePic = img.src;
-              invokeTauri('guest_report_profile', {{ accountId: ACCOUNT_ID, avatarUrl: img.src, name: null }});
-            }}
-            break;
+      const img = findOwnProfileImage();
+      if (img && img.src && img.src !== lastProfileSrc && !captureInFlight) {{
+        if (!img.complete || img.naturalWidth === 0) {{
+          if (!img.dataset.wnAvatarHooked) {{
+            img.dataset.wnAvatarHooked = '1';
+            img.addEventListener('load', () => extractProfile(), {{ once: true }});
           }}
+        }} else {{
+          const srcSnapshot = img.src;
+          captureInFlight = true;
+          captureAvatarDataUrl(img, (finalAvatar) => {{
+            captureInFlight = false;
+            if (finalAvatar) {{
+              lastProfileSrc = srcSnapshot;
+              if (finalAvatar !== lastReportedAvatar) {{
+                lastReportedAvatar = finalAvatar;
+                invokeTauri('guest_report_profile', {{ accountId: ACCOUNT_ID, avatarUrl: finalAvatar, name: null }});
+              }}
+              if (lastReportedAvatar && lastProfileName) cleanupObservers();
+            }}
+          }});
         }}
       }}
       const pushname = window.localStorage.getItem('pushname');
@@ -323,7 +473,7 @@ pub fn build_guest_init_script(
         invokeTauri('guest_report_profile', {{ accountId: ACCOUNT_ID, avatarUrl: null, name }});
       }}
     }} catch (_) {{}}
-    if (lastProfilePic && lastProfileName) cleanupObservers();
+    if (lastReportedAvatar && lastProfileName) cleanupObservers();
   }}
 
   function cleanupObservers() {{
@@ -331,23 +481,35 @@ pub fn build_guest_init_script(
     if (intervalId) {{ clearInterval(intervalId); intervalId = null; }}
   }}
 
-  window.addEventListener('DOMContentLoaded', () => applyThemeToGuest(isDarkMode));
-  window.addEventListener('load', () => {{
+  function startProfileWatchers() {{
+    if (observer || intervalId) return;
     extractProfile();
     let timer = null;
     observer = new MutationObserver(() => {{
       if (!isTabActive) return;
-      if (intervalId) {{ clearInterval(intervalId); intervalId = null; }}
       if (timer) return;
-      timer = setTimeout(() => {{ timer = null; extractProfile(); }}, 2500);
+      timer = setTimeout(() => {{ timer = null; extractProfile(); }}, 1500);
     }});
-    const target = document.querySelector('#app') || document.querySelector('#side') || document.body;
-    if (target) observer.observe(target, {{ childList: true, subtree: true }});
-    setTimeout(cleanupObservers, 60000);
+    const target = document.querySelector('#app') || document.body || document.documentElement;
+    if (target) observer.observe(target, {{ childList: true, subtree: true, attributes: true, attributeFilter: ['src'] }});
     intervalId = setInterval(() => {{
-      if (isTabActive) {{ attempts++; extractProfile(); }}
-      if (attempts >= MAX_ATTEMPTS) cleanupObservers();
-    }}, 10000);
+      if (!isTabActive) return;
+      extractProfile();
+      // Only count attempts after the logged-in chat list mounts so QR screen never times out.
+      if (document.querySelector('#pane-side')) {{
+        postLoginAttempts++;
+        if (postLoginAttempts >= MAX_POST_LOGIN_ATTEMPTS) cleanupObservers();
+      }}
+    }}, 5000);
+  }}
+
+  window.addEventListener('DOMContentLoaded', () => {{
+    applyThemeToGuest(isDarkMode);
+    startProfileWatchers();
+  }});
+  window.addEventListener('load', () => {{
+    startProfileWatchers();
+    extractProfile();
   }});
 
   function handleExternalLink(event) {{
@@ -357,9 +519,16 @@ pub fn build_guest_init_script(
     if (!rawHref || rawHref.startsWith('javascript:') || rawHref.startsWith('#')) return;
     try {{
       const parsed = new URL(anchor.href);
-      const isWa = parsed.hostname === 'web.whatsapp.com' || parsed.hostname.endsWith('.whatsapp.com');
+      const isWa = parsed.hostname === 'web.whatsapp.com'
+        || parsed.hostname.endsWith('.whatsapp.com')
+        || parsed.hostname === 'whatsapp.net'
+        || parsed.hostname.endsWith('.whatsapp.net');
       const isBlob = parsed.protocol === 'blob:' || parsed.protocol === 'data:';
-      if ((!isWa && !isBlob) || anchor.target === '_blank') {{
+      if (isWa) {{
+        // Never send internal WhatsApp Web / *.whatsapp.net helpers to the external browser.
+        return;
+      }}
+      if (!isBlob || anchor.target === '_blank') {{
         event.preventDefault();
         event.stopPropagation();
         invokeTauri('guest_open_external', {{ url: anchor.href }});
@@ -372,6 +541,7 @@ pub fn build_guest_init_script(
     const origOpen = window.open;
     window.open = function(url, target, features) {{
       if (typeof url === 'string' && url && !url.startsWith('about:blank') && !url.startsWith('javascript:')) {{
+        if (isWhatsAppInternalUrl(url)) return null;
         invokeTauri('guest_open_external', {{ url }});
         return null;
       }}

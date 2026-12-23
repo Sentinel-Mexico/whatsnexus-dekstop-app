@@ -22,13 +22,19 @@ fn tray_icon_filename(unread_count: u32, style: &str, show_badge: bool) -> &'sta
 
 pub fn load_tray_image(app: &AppHandle, unread_count: u32, style: &str, show_badge: bool) -> Option<Image<'static>> {
     let filename = tray_icon_filename(unread_count, style, show_badge);
-    let img_dir = resolve_asset_dir(app, "src/img")?;
-    let icon_path = img_dir.join(filename);
-    if icon_path.exists() {
-        return Image::from_path(icon_path).ok();
+    if let Some(img_dir) = resolve_asset_dir(app, "src/img") {
+        let icon_path = img_dir.join(filename);
+        if icon_path.exists() {
+            if let Ok(img) = Image::from_path(icon_path) {
+                return Some(img);
+            }
+        }
+        let fallback = img_dir.join("icon.png");
+        if let Ok(img) = Image::from_path(fallback) {
+            return Some(img);
+        }
     }
-    let fallback = img_dir.join("icon.png");
-    Image::from_path(fallback).ok()
+    Image::from_bytes(include_bytes!("../icons/icon.png")).ok()
 }
 
 pub fn create_tray(app: &AppHandle) -> tauri::Result<()> {

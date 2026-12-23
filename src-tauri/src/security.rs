@@ -161,8 +161,25 @@ fn is_public_ip(ip: IpAddr) -> bool {
     }
 }
 
-/// Strictly allows top-level navigation inside guest views only to HTTPS `web.whatsapp.com`
-/// (plus `about:blank`, `blob:`, and `data:`), blocking HTTP downgrades and arbitrary subdomains.
+fn is_whatsapp_internal_host(host: &str) -> bool {
+    let h = host.to_ascii_lowercase();
+    h == "web.whatsapp.com" || h == "whatsapp.net" || h.ends_with(".whatsapp.net")
+}
+
+/// Returns true when the URL points to WhatsApp Web or internal `*.whatsapp.net`
+/// helper services (e.g., `flows.whatsapp.net`, `webtp.whatsapp.net`).
+pub fn is_whatsapp_service_host(raw: &str) -> bool {
+    let parsed = match Url::parse(raw.trim()) {
+        Ok(u) => u,
+        Err(_) => return false,
+    };
+    matches!(parsed.host_str(), Some(h) if is_whatsapp_internal_host(h))
+}
+
+/// Strictly allows navigation inside guest views only to HTTPS `web.whatsapp.com`
+/// and WhatsApp Web's internal HTTPS helper hosts (`*.whatsapp.net`, such as
+/// `flows.whatsapp.net` and `webtp.whatsapp.net`), plus `about:blank`, `blob:`,
+/// and `data:`, blocking HTTP downgrades and arbitrary subdomains.
 pub fn is_internal_guest_url(raw: &str) -> bool {
     let trimmed = raw.trim();
     if trimmed.is_empty()
@@ -178,7 +195,7 @@ pub fn is_internal_guest_url(raw: &str) -> bool {
             url.scheme() == "https"
                 && url.username().is_empty()
                 && url.password().is_none()
-                && matches!(url.host_str(), Some(h) if h.eq_ignore_ascii_case("web.whatsapp.com"))
+                && matches!(url.host_str(), Some(h) if is_whatsapp_internal_host(h))
         }
         Err(_) => false,
     }
@@ -274,11 +291,17 @@ mod tests {
     #[test]
     fn checks_internal_guest_urls_strictly() {
         assert!(is_internal_guest_url("https://web.whatsapp.com/"));
+        assert!(is_internal_guest_url("https://flows.whatsapp.net/flows/cache_management/"));
+        assert!(is_internal_guest_url("https://webtp.whatsapp.net/pdf-viewer/?locale=es_LA"));
         assert!(is_internal_guest_url("about:blank"));
         assert!(is_internal_guest_url("blob:https://web.whatsapp.com/uuid"));
+        assert!(!is_internal_guest_url("http://flows.whatsapp.net/flows/cache_management/"));
         assert!(!is_internal_guest_url("http://web.whatsapp.com/"));
         assert!(!is_internal_guest_url("https://evil.whatsapp.com/"));
         assert!(!is_internal_guest_url("https://evil.example.com/"));
+        assert!(is_whatsapp_service_host("https://flows.whatsapp.net/flows/cache_management/"));
+        assert!(is_whatsapp_service_host("https://webtp.whatsapp.net/pdf-viewer/?locale=es_LA"));
+        assert!(!is_whatsapp_service_host("https://github.com/"));
     }
 
     #[test]

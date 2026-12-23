@@ -7,6 +7,7 @@
     "dev": "tauri dev",
     "start": "tauri dev",
     "build": "tauri build",
+    "tauri": "tauri",
     "build:release": "node scripts/prepare-frontend.mjs && cargo build --release --manifest-path src-tauri/Cargo.toml",
     "test": "node tests/verify-app.js && cargo test --manifest-path src-tauri/Cargo.toml",
     "optimize:media": "node scripts/convert-images-webp.mjs && node scripts/convert-videos-webm.mjs",

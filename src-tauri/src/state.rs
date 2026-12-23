@@ -7,6 +7,9 @@ use std::sync::atomic::{AtomicBool, AtomicU32};
 use std::sync::Mutex;
 use tauri::{AppHandle, Manager};
 
+#[cfg(unix)]
+use std::os::unix::fs::PermissionsExt;
+
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "camelCase")]
 pub struct Account {
@@ -216,6 +219,7 @@ pub struct AppState {
     pub system_settings: Mutex<SystemSettings>,
     pub active_account_id: Mutex<Option<String>>,
     pub open_webviews: Mutex<HashSet<String>>,
+    pub webview_label_to_account_id: Mutex<HashMap<String, String>>,
     pub account_dnd: Mutex<HashMap<String, bool>>,
     pub webview_bounds: Mutex<WebviewBounds>,
     pub webviews_visible: AtomicBool,
@@ -233,6 +237,7 @@ impl Default for AppState {
             system_settings: Mutex::new(SystemSettings::default()),
             active_account_id: Mutex::new(None),
             open_webviews: Mutex::new(HashSet::new()),
+            webview_label_to_account_id: Mutex::new(HashMap::new()),
             account_dnd: Mutex::new(HashMap::new()),
             webview_bounds: Mutex::new(WebviewBounds::default()),
             webviews_visible: AtomicBool::new(false),
@@ -242,19 +247,35 @@ impl Default for AppState {
     }
 }
 
+/// Restricts directory permissions to owner-only (`0700`) on Unix systems.
+pub fn secure_dir_permissions(dir: &PathBuf) {
+    let _ = fs::create_dir_all(dir);
+    #[cfg(unix)]
+    {
+        let _ = fs::set_permissions(dir, fs::Permissions::from_mode(0o700));
+    }
+}
+
+/// Resolves the private application data directory without falling back to shared `/tmp`.
 pub fn app_data_dir(app: &AppHandle) -> PathBuf {
-    let dir = app
-        .path()
-        .app_data_dir()
-        .unwrap_or_else(|_| std::env::temp_dir().join("whatsnexus"));
-    let _ = fs::create_dir_all(&dir);
+    let dir = app.path().app_data_dir().unwrap_or_else(|_| {
+        let home = std::env::var_os("HOME")
+            .or_else(|| std::env::var_os("USERPROFILE"))
+            .map(PathBuf::from)
+            .expect("Unable to determine user home directory for WhatsNexus data");
+        home.join(".local").join("share").join("whatsnexus")
+    });
+    secure_dir_permissions(&dir);
     dir
 }
 
 pub fn default_downloads_dir(app: &AppHandle) -> PathBuf {
-    app.path()
-        .download_dir()
-        .unwrap_or_else(|_| std::env::temp_dir())
+    app.path().download_dir().unwrap_or_else(|_| {
+        std::env::var_os("HOME")
+            .or_else(|| std::env::var_os("USERPROFILE"))
+            .map(PathBuf::from)
+            .unwrap_or_else(|| PathBuf::from("."))
+    })
 }
 
 pub fn load_json_file<T: for<'de> Deserialize<'de>>(path: &PathBuf) -> Option<T> {
@@ -262,12 +283,24 @@ pub fn load_json_file<T: for<'de> Deserialize<'de>>(path: &PathBuf) -> Option<T>
     serde_json::from_str(&raw).ok()
 }
 
+/// Atomically writes JSON configuration with owner-only (`0600`) permissions on Unix.
 pub fn save_json_file<T: Serialize>(path: &PathBuf, value: &T) -> Result<(), String> {
     if let Some(parent) = path.parent() {
-        let _ = fs::create_dir_all(parent);
+        secure_dir_permissions(&parent.to_path_buf());
     }
     let json = serde_json::to_string_pretty(value).map_err(|e| e.to_string())?;
-    fs::write(path, json).map_err(|e| e.to_string())
+    let tmp_path = path.with_extension("tmp");
+    fs::write(&tmp_path, json).map_err(|e| e.to_string())?;
+    #[cfg(unix)]
+    {
+        let _ = fs::set_permissions(&tmp_path, fs::Permissions::from_mode(0o600));
+    }
+    fs::rename(&tmp_path, path).map_err(|e| e.to_string())?;
+    #[cfg(unix)]
+    {
+        let _ = fs::set_permissions(path, fs::Permissions::from_mode(0o600));
+    }
+    Ok(())
 }
 
 pub fn accounts_file(app: &AppHandle) -> PathBuf {
@@ -292,7 +325,6 @@ pub fn resolve_asset_dir(app: &AppHandle, relative: &str) -> Option<PathBuf> {
         candidates.push(cwd.join(relative));
         candidates.push(cwd.join("..").join(relative));
     }
-    // Compile-time dev fallback pointing at repo root
     let manifest_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
     candidates.push(manifest_dir.join("..").join(relative));
 

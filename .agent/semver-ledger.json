@@ -1,0 +1,34 @@
+{
+  "active_cycle": {
+    "timestamp": "2026-12-23T05:20:43Z",
+    "branch": "dev",
+    "head_commit": "d1548f0",
+    "base_version": "3.0.0",
+    "new_version": "3.0.1",
+    "level": "patch",
+    "prerelease": null,
+    "milestone_graduated": false,
+    "reason": "Security hardening (IPC caller isolation, strict CSP, path traversal fix, 0700/0600 session permissions, SRI), CI verify gate, and automated changelog enforcement",
+    "updated_manifests": [
+      "package.json",
+      "version.txt"
+    ]
+  },
+  "history": [
+    {
+      "timestamp": "2026-12-23T05:20:43Z",
+      "branch": "dev",
+      "head_commit": "d1548f0",
+      "base_version": "3.0.0",
+      "new_version": "3.0.1",
+      "level": "patch",
+      "prerelease": null,
+      "milestone_graduated": false,
+      "reason": "Security hardening (IPC caller isolation, strict CSP, path traversal fix, 0700/0600 session permissions, SRI), CI verify gate, and automated changelog enforcement",
+      "updated_manifests": [
+        "package.json",
+        "version.txt"
+      ]
+    }
+  ]
+}

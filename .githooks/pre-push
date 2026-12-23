@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+echo "[pre-push] Running WhatsNexus integrity, security, version & changelog checks..."
+node tests/verify-app.js
+
+if [ -f ".agents/skills/version-sync/scripts/sync_version.py" ]; then
+  python3 .agents/skills/version-sync/scripts/sync_version.py --root . --verify >/dev/null
+fi
+
+echo "[pre-push] All verification gates passed."

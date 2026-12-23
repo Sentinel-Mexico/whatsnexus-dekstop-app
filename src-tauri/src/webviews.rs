@@ -8,7 +8,7 @@ use url::Url;
 
 use crate::guest_script::build_guest_init_script;
 use crate::security::{build_proxy_url, is_internal_guest_url, is_safe_external_url, sanitize_id};
-use crate::state::{app_data_dir, AppState, MemoryStats, WebviewBounds};
+use crate::state::{app_data_dir, secure_dir_permissions, AppState, MemoryStats, WebviewBounds};
 
 pub const UI_WEBVIEW_LABEL: &str = "ui";
 pub const WHATSAPP_WEB_URL: &str = "https://web.whatsapp.com/";
@@ -20,11 +20,17 @@ pub fn account_label(account_id: &str) -> String {
 }
 
 pub fn partition_dir(app: &AppHandle, partition: &str) -> std::path::PathBuf {
-    let dir = app_data_dir(app)
-        .join("partitions")
-        .join(sanitize_id(partition));
-    let _ = fs::create_dir_all(&dir);
-    dir
+    let base = app_data_dir(app).join("partitions");
+    secure_dir_permissions(&base);
+    let safe = sanitize_id(partition);
+    let dir = base.join(safe);
+    secure_dir_permissions(&dir);
+    if let (Ok(canon_base), Ok(canon_dir)) = (fs::canonicalize(&base), fs::canonicalize(&dir)) {
+        if canon_dir.starts_with(&canon_base) {
+            return canon_dir;
+        }
+    }
+    base.join("default")
 }
 
 pub fn rect_from_bounds(bounds: &WebviewBounds) -> (LogicalPosition<f64>, LogicalSize<f64>) {
@@ -131,6 +137,9 @@ pub fn ensure_account_webview(
     if let Ok(mut open) = state.open_webviews.lock() {
         open.insert(account_id.to_string());
     }
+    if let Ok(mut rev) = state.webview_label_to_account_id.lock() {
+        rev.insert(label.clone(), account_id.to_string());
+    }
 
     Ok(label)
 }
@@ -199,6 +208,9 @@ pub fn hibernate_account_webview(app: &AppHandle, account_id: &str) -> Result<()
     }
     if let Ok(mut open) = state.open_webviews.lock() {
         open.remove(account_id);
+    }
+    if let Ok(mut rev) = state.webview_label_to_account_id.lock() {
+        rev.remove(&lbl);
     }
     if let Ok(mut active) = state.active_account_id.lock() {
         if active.as_deref() == Some(account_id) {

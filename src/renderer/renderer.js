@@ -2,7 +2,7 @@
 const IS_TAURI = !!(window.whatsnexusAPI && window.whatsnexusAPI.isTauri);
 if (typeof window.electronAPI === 'undefined') {
   window.electronAPI = {
-    appInfo: { version: '3.0.0', appVersion: '3.0.0', platform: 'linux', arch: 'x64', electronVersion: 'Tauri v2', chromeVersion: 'Native WebView' },
+    appInfo: { version: '3.0.1', appVersion: '3.0.1', platform: 'linux', arch: 'x64', electronVersion: 'Tauri v2', chromeVersion: 'Native WebView' },
     webviewPreloadPath: '',
     updateTrayBadge: () => {},
     updateTraySettings: () => {},
@@ -542,10 +542,10 @@ function renderLanguageOption(opt, targetEl) {
   const nativeName = opt.dataset.nativeName || (typeof nativeNames !== 'undefined' && nativeNames[code]) || code;
   if (code === 'tengwar') {
     const cleanNative = (nativeName || '').trim();
-    targetEl.innerHTML = `<span>${escapeHtml(translatedName)} (<span class="font-tengwar" style="font-family: 'Tengwar' !important;">${cleanNative}</span>)</span>`;
+    targetEl.innerHTML = `<span>${escapeHtml(translatedName)} (<span class="font-tengwar" style="font-family: 'Tengwar' !important;">${escapeHtml(cleanNative)}</span>)</span>`;
   } else if (code === 'tlh' || code === 'klingon') {
     const cleanNative = (nativeName || '').trim();
-    targetEl.innerHTML = `<span>${escapeHtml(translatedName)} (<span class="font-klingon" style="font-family: 'Klingon pIqaD' !important;">${cleanNative}</span>)</span>`;
+    targetEl.innerHTML = `<span>${escapeHtml(translatedName)} (<span class="font-klingon" style="font-family: 'Klingon pIqaD' !important;">${escapeHtml(cleanNative)}</span>)</span>`;
   } else {
     targetEl.innerHTML = `<span>${escapeHtml(opt.text || `${translatedName} (${nativeName})`)}</span>`;
   }
@@ -1532,9 +1532,37 @@ function addAccount(name = null) {
   renderSettingsAccounts();
 }
 
+function isSafeAvatarUrl(raw) {
+  if (typeof raw !== 'string') return false;
+  const trimmed = raw.trim();
+  if (!trimmed) return false;
+  if (/^data:image\/(png|jpeg|webp);base64,/i.test(trimmed)) {
+    return trimmed.length <= 256 * 1024;
+  }
+  try {
+    const parsed = new URL(trimmed);
+    const host = parsed.hostname.toLowerCase();
+    return parsed.protocol === 'https:' && !parsed.username && !parsed.password &&
+      (host === 'pps.whatsapp.net' || host.endsWith('.whatsapp.net')) &&
+      trimmed.length <= 2048;
+  } catch (_) {
+    return false;
+  }
+}
+
+document.addEventListener('error', (event) => {
+  const target = event.target;
+  if (target && target.tagName === 'IMG' && target.classList && target.classList.contains('account-avatar-img')) {
+    target.style.display = 'none';
+    if (target.nextElementSibling) {
+      target.nextElementSibling.style.display = 'inline-flex';
+    }
+  }
+}, true);
+
 function getAvatarHtml(account) {
-  if (account && account.avatarUrl) {
-    return `<img src="${escapeHtml(account.avatarUrl)}" alt="Avatar" class="account-avatar-img" onerror="this.onerror=null; this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='inline-flex';"><i class="fa-solid fa-circle-user fallback-avatar-icon" style="display:none;"></i>`;
+  if (account && isSafeAvatarUrl(account.avatarUrl)) {
+    return `<img src="${escapeHtml(account.avatarUrl)}" alt="Avatar" class="account-avatar-img" referrerpolicy="no-referrer"><i class="fa-solid fa-circle-user fallback-avatar-icon" style="display:none;"></i>`;
   }
   return `<i class="fa-solid fa-circle-user"></i>`;
 }
@@ -3253,7 +3281,7 @@ function initAutoUpdater() {
     if (btnUpdateLater) btnUpdateLater.disabled = false;
     if (btnUpdateNow) {
       btnUpdateNow.disabled = false;
-      btnUpdateNow.innerHTML = `<i class="fa-solid fa-bolt"></i> <span id="btn-update-now-text" data-i18n="update_modal_btn_update">${getTranslation('update_modal_btn_update', 'Actualizar y reiniciar')}</span>`;
+      btnUpdateNow.innerHTML = `<i class="fa-solid fa-bolt"></i> <span id="btn-update-now-text" data-i18n="update_modal_btn_update">${escapeHtml(getTranslation('update_modal_btn_update', 'Actualizar y reiniciar'))}</span>`;
     }
     if (updateModalProgressSection) {
       updateModalProgressSection.style.display = 'none';
@@ -3267,12 +3295,14 @@ function initAutoUpdater() {
     if (updateModalProgressStatusText) {
       updateModalProgressStatusText.innerText = getTranslation('update_modal_downloading', 'Descargando actualización...');
     }
+    hideNativeWebviews();
     updateModal.classList.remove('hidden');
   }
 
   function hideUpdateModal() {
     if (updateModal && !isUpdateDownloading) {
       updateModal.classList.add('hidden');
+      restoreActiveNativeWebview();
     }
   }
 
@@ -3298,7 +3328,7 @@ function initAutoUpdater() {
       if (updateModalProgressSection) {
         updateModalProgressSection.style.display = 'flex';
       }
-      btnUpdateNow.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>${getTranslation('update_modal_downloading', 'Descargando actualización...')}</span>`;
+      btnUpdateNow.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>${escapeHtml(getTranslation('update_modal_downloading', 'Descargando actualización...'))}</span>`;
       setButtonState('DOWNLOADING', { percent: 0 });
 
       try {
@@ -3312,7 +3342,7 @@ function initAutoUpdater() {
         isUpdateDownloading = false;
         if (btnUpdateLater) btnUpdateLater.disabled = false;
         btnUpdateNow.disabled = false;
-        btnUpdateNow.innerHTML = `<i class="fa-solid fa-bolt"></i> <span id="btn-update-now-text" data-i18n="update_modal_btn_update">${getTranslation('update_modal_btn_update', 'Actualizar y reiniciar')}</span>`;
+        btnUpdateNow.innerHTML = `<i class="fa-solid fa-bolt"></i> <span id="btn-update-now-text" data-i18n="update_modal_btn_update">${escapeHtml(getTranslation('update_modal_btn_update', 'Actualizar y reiniciar'))}</span>`;
         if (updateModalProgressSection) {
           updateModalProgressSection.style.display = 'none';
         }
@@ -3339,19 +3369,19 @@ function initAutoUpdater() {
       case 'IDLE':
         btnUpdate.disabled = false;
         if (progressContainer) progressContainer.style.display = 'none';
-        btnUpdate.innerHTML = `<i class="fa-solid fa-arrows-rotate"></i> <span id="btn-update-text" data-i18n="btn_check_updates">${getTranslation('btn_check_updates', 'Check for updates')}</span>`;
+        btnUpdate.innerHTML = `<i class="fa-solid fa-arrows-rotate"></i> <span id="btn-update-text" data-i18n="btn_check_updates">${escapeHtml(getTranslation('btn_check_updates', 'Check for updates'))}</span>`;
         break;
 
       case 'CHECKING':
         btnUpdate.disabled = true;
         if (progressContainer) progressContainer.style.display = 'none';
-        btnUpdate.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span id="btn-update-text" data-i18n="btn_checking_updates">${getTranslation('btn_checking_updates', 'Checking...')}</span>`;
+        btnUpdate.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span id="btn-update-text" data-i18n="btn_checking_updates">${escapeHtml(getTranslation('btn_checking_updates', 'Checking...'))}</span>`;
         break;
 
       case 'UP_TO_DATE':
         btnUpdate.disabled = true;
         if (progressContainer) progressContainer.style.display = 'none';
-        btnUpdate.innerHTML = `<i class="fa-solid fa-circle-check"></i> <span id="btn-update-text" data-i18n="btn_up_to_date">${getTranslation('btn_up_to_date', 'You have the latest version')}</span>`;
+        btnUpdate.innerHTML = `<i class="fa-solid fa-circle-check"></i> <span id="btn-update-text" data-i18n="btn_up_to_date">${escapeHtml(getTranslation('btn_up_to_date', 'You have the latest version'))}</span>`;
         revertTimer = setTimeout(() => {
           setButtonState('IDLE');
         }, 3000);
@@ -3361,7 +3391,7 @@ function initAutoUpdater() {
         btnUpdate.disabled = false;
         btnUpdate.classList.add('update-available');
         if (progressContainer) progressContainer.style.display = 'none';
-        btnUpdate.innerHTML = `<i class="fa-solid fa-cloud-arrow-down"></i> <span id="btn-update-text" data-i18n="btn_update_available">${getTranslation('btn_update_available', 'Update available: Download now')}</span>`;
+        btnUpdate.innerHTML = `<i class="fa-solid fa-cloud-arrow-down"></i> <span id="btn-update-text" data-i18n="btn_update_available">${escapeHtml(getTranslation('btn_update_available', 'Update available: Download now'))}</span>`;
         break;
 
       case 'DOWNLOADING':
@@ -3370,20 +3400,20 @@ function initAutoUpdater() {
         const percent = (payload && typeof payload.percent === 'number') ? Math.round(payload.percent) : 0;
         if (progressBar) progressBar.style.width = `${percent}%`;
         if (progressText) progressText.innerText = `${percent}%`;
-        btnUpdate.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span id="btn-update-text">${getTranslation('btn_downloading_update', 'Downloading...')} ${percent > 0 ? percent + '%' : ''}</span>`;
+        btnUpdate.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span id="btn-update-text">${escapeHtml(getTranslation('btn_downloading_update', 'Downloading...'))} ${percent > 0 ? percent + '%' : ''}</span>`;
         break;
 
       case 'DOWNLOADED':
         btnUpdate.disabled = false;
         btnUpdate.classList.add('update-ready');
         if (progressContainer) progressContainer.style.display = 'none';
-        btnUpdate.innerHTML = `<i class="fa-solid fa-bolt"></i> <span id="btn-update-text" data-i18n="btn_install_restart">${getTranslation('btn_install_restart', 'Install & Restart')}</span>`;
+        btnUpdate.innerHTML = `<i class="fa-solid fa-bolt"></i> <span id="btn-update-text" data-i18n="btn_install_restart">${escapeHtml(getTranslation('btn_install_restart', 'Install & Restart'))}</span>`;
         break;
 
       case 'ERROR':
         btnUpdate.disabled = true;
         if (progressContainer) progressContainer.style.display = 'none';
-        btnUpdate.innerHTML = `<i class="fa-solid fa-circle-exclamation"></i> <span id="btn-update-text" data-i18n="btn_update_error">${getTranslation('btn_update_error', 'Error checking for updates')}</span>`;
+        btnUpdate.innerHTML = `<i class="fa-solid fa-circle-exclamation"></i> <span id="btn-update-text" data-i18n="btn_update_error">${escapeHtml(getTranslation('btn_update_error', 'Error checking for updates'))}</span>`;
         revertTimer = setTimeout(() => {
           setButtonState('IDLE');
         }, 3500);
@@ -3453,7 +3483,7 @@ function initAutoUpdater() {
       updateModalProgressStatusText.innerText = getTranslation('update_modal_ready', 'Actualización lista. Reiniciando...');
     }
     if (btnUpdateNow) {
-      btnUpdateNow.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>${getTranslation('update_modal_ready', 'Actualización lista. Reiniciando...')}</span>`;
+      btnUpdateNow.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>${escapeHtml(getTranslation('update_modal_ready', 'Actualización lista. Reiniciando...'))}</span>`;
     }
     setTimeout(() => {
       try {
@@ -3474,7 +3504,7 @@ function initAutoUpdater() {
     if (btnUpdateLater) btnUpdateLater.disabled = false;
     if (btnUpdateNow) {
       btnUpdateNow.disabled = false;
-      btnUpdateNow.innerHTML = `<i class="fa-solid fa-bolt"></i> <span id="btn-update-now-text" data-i18n="update_modal_btn_update">${getTranslation('update_modal_btn_update', 'Actualizar y reiniciar')}</span>`;
+      btnUpdateNow.innerHTML = `<i class="fa-solid fa-bolt"></i> <span id="btn-update-now-text" data-i18n="update_modal_btn_update">${escapeHtml(getTranslation('update_modal_btn_update', 'Actualizar y reiniciar'))}</span>`;
     }
     if (updateModalProgressSection) {
       updateModalProgressSection.style.display = 'none';

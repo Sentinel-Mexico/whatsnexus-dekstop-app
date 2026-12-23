@@ -134,6 +134,7 @@ function checkRequiredFiles() {
     'version.txt',
     'public/version.txt',
     'GLOSSARY.md',
+    '.githooks/pre-push',
     '.agent/project-blueprint.json',
     '.agent/i18n-config.json',
     '.agent/theme-style-config.json',
@@ -169,6 +170,66 @@ function checkVersionParity() {
   console.log(`[PASS] Version parity OK (${ver})`);
 }
 
+function checkChangelogs() {
+  const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
+  const ver = pkg.version;
+
+  const devLog = fs.readFileSync(path.join(ROOT, 'changelog-dev.md'), 'utf8');
+  const devTopMatch = devLog.match(/^##\s+\[([^\]]+)\]/m);
+  assert.ok(devTopMatch, 'changelog-dev.md missing ## [X.Y.Z] header');
+  assert.equal(devTopMatch[1], ver, `changelog-dev.md top version (${devTopMatch[1]}) != package.json (${ver})`);
+
+  const prodLog = fs.readFileSync(path.join(ROOT, 'changelog.md'), 'utf8');
+  const prodTopMatch = prodLog.match(/^##\s+\[([^\]]+)\]/m);
+  assert.ok(prodTopMatch, 'changelog.md missing ## [X.Y.Z] header');
+
+  let currentBranch = '';
+  try {
+    currentBranch = execFileSync('git', ['branch', '--show-current'], { cwd: ROOT, stdio: ['ignore', 'pipe', 'ignore'] })
+      .toString('utf8')
+      .trim();
+  } catch (_) {}
+
+  const isReleaseRef =
+    currentBranch === 'main' ||
+    process.env.GITHUB_REF_NAME === 'main' ||
+    process.env.GITHUB_REF_TYPE === 'tag';
+
+  if (isReleaseRef) {
+    assert.equal(prodTopMatch[1], ver, `changelog.md top version (${prodTopMatch[1]}) != package.json (${ver}) on release ref`);
+  }
+
+  console.log(`[PASS] Changelogs OK (dev=${devTopMatch[1]}, prod=${prodTopMatch[1]})`);
+}
+
+function checkSecurityHardening() {
+  const tauriConf = JSON.parse(fs.readFileSync(path.join(ROOT, 'src-tauri', 'tauri.conf.json'), 'utf8'));
+  const csp = tauriConf.app && tauriConf.app.security && tauriConf.app.security.csp;
+  assert.ok(typeof csp === 'string' && csp.length > 0, 'tauri.conf.json must define a strict non-null CSP');
+  const scriptSrcMatch = csp.match(/script-src\s+([^;]+)/i);
+  assert.ok(scriptSrcMatch && !scriptSrcMatch[1].includes("'unsafe-inline'"), 'tauri CSP script-src must not allow unsafe-inline');
+
+  const rendererHtml = fs.readFileSync(path.join(ROOT, 'src', 'renderer', 'index.html'), 'utf8');
+  assert.ok(!/script-src[^;]*'unsafe-inline'/i.test(rendererHtml), 'index.html script-src must not allow unsafe-inline');
+  assert.ok(rendererHtml.includes('integrity="sha512-'), 'index.html Font Awesome CDN must include SHA-512 SRI integrity');
+
+  const splashHtml = fs.readFileSync(path.join(ROOT, 'src', 'windows', 'splash', 'splash.html'), 'utf8');
+  assert.ok(!/script-src[^;]*'unsafe-inline'/i.test(splashHtml), 'splash.html script-src must not allow unsafe-inline');
+
+  const commandsRs = fs.readFileSync(path.join(ROOT, 'src-tauri', 'src', 'commands.rs'), 'utf8');
+  assert.ok(commandsRs.includes('require_ui_caller(&webview)?'), 'commands.rs must enforce require_ui_caller');
+  assert.ok(commandsRs.includes('require_guest_account_id(&webview, &state)?'), 'commands.rs must enforce require_guest_account_id');
+  assert.ok(commandsRs.includes('is_valid_locale_code('), 'commands.rs must validate locale codes');
+
+  const stateRs = fs.readFileSync(path.join(ROOT, 'src-tauri', 'src', 'state.rs'), 'utf8');
+  assert.ok(!stateRs.includes('temp_dir().join("whatsnexus")'), 'state.rs must not fall back to shared /tmp');
+
+  const rendererJs = fs.readFileSync(path.join(ROOT, 'src', 'renderer', 'renderer.js'), 'utf8');
+  assert.ok(!rendererJs.includes('onerror="'), 'renderer.js must not use inline onerror handlers');
+
+  console.log('[PASS] Security hardening invariants OK');
+}
+
 function checkStyleIntegrity() {
   const indexCss = fs.readFileSync(path.join(ROOT, 'styles', 'index.css'), 'utf8');
   assert.ok(!indexCss.includes('splash.css'), 'styles/index.css must not import splash.css');
@@ -187,5 +248,7 @@ checkLocales();
 checkThemesAndPalettes();
 checkRequiredFiles();
 checkVersionParity();
+checkChangelogs();
+checkSecurityHardening();
 checkStyleIntegrity();
 console.log('ALL CHECKS PASSED');

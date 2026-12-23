@@ -1,7 +1,94 @@
 use std::net::IpAddr;
 use url::{Host, Url};
 
-use crate::state::NetworkSettings;
+use crate::state::{AppState, NetworkSettings};
+
+pub const MAX_NOTIFICATION_TITLE_CHARS: usize = 128;
+pub const MAX_NOTIFICATION_BODY_CHARS: usize = 512;
+pub const MAX_PROFILE_NAME_CHARS: usize = 128;
+pub const MAX_AVATAR_URL_CHARS: usize = 2048;
+pub const MAX_AVATAR_DATA_URL_BYTES: usize = 256 * 1024;
+
+/// Enforces that privileged host IPC commands can ONLY be invoked by the primary UI webview.
+pub fn require_ui_caller(webview: &tauri::Webview) -> Result<(), String> {
+    if webview.label() == "ui" {
+        Ok(())
+    } else {
+        Err(format!("Forbidden IPC caller: {}", webview.label()))
+    }
+}
+
+/// Enforces that startup version/splash commands can ONLY be invoked by "ui" or "splash".
+pub fn require_ui_or_splash_caller(webview: &tauri::Webview) -> Result<(), String> {
+    match webview.label() {
+        "ui" | "splash" => Ok(()),
+        other => Err(format!("Forbidden IPC caller: {other}")),
+    }
+}
+
+/// Enforces that guest-only commands are invoked exclusively by an account webview (`acc_*`)
+/// and derives the authoritative account ID from the OS WebView label rather than trusting JS args.
+pub fn require_guest_account_id(webview: &tauri::Webview, state: &AppState) -> Result<String, String> {
+    let label = webview.label();
+    if !label.starts_with("acc_") {
+        return Err(format!("Forbidden guest IPC caller: {label}"));
+    }
+    if let Ok(map) = state.webview_label_to_account_id.lock() {
+        if let Some(real_id) = map.get(label) {
+            return Ok(real_id.clone());
+        }
+    }
+    Ok(label.trim_start_matches("acc_").to_string())
+}
+
+/// Truncates a string to at most `max_chars` Unicode scalar values.
+pub fn truncate_chars(s: &str, max_chars: usize) -> String {
+    s.chars().take(max_chars).collect()
+}
+
+/// Validates locale codes strictly against `^[a-zA-Z0-9_-]{1,16}$` to prevent path traversal.
+pub fn is_valid_locale_code(code: &str) -> bool {
+    let trimmed = code.trim();
+    if trimmed.is_empty() || trimmed.len() > 16 {
+        return false;
+    }
+    trimmed
+        .bytes()
+        .all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-')
+}
+
+/// Strictly allows only WhatsApp CDN HTTPS avatar URLs or bounded PNG/JPEG/WebP data URLs.
+pub fn is_safe_avatar_url(raw: &str) -> bool {
+    let trimmed = raw.trim();
+    if trimmed.is_empty() {
+        return false;
+    }
+    if let Some(rest) = trimmed.strip_prefix("data:image/") {
+        if trimmed.len() > MAX_AVATAR_DATA_URL_BYTES {
+            return false;
+        }
+        return rest.starts_with("png;base64,")
+            || rest.starts_with("jpeg;base64,")
+            || rest.starts_with("webp;base64,");
+    }
+    if trimmed.len() > MAX_AVATAR_URL_CHARS {
+        return false;
+    }
+    let parsed = match Url::parse(trimmed) {
+        Ok(u) => u,
+        Err(_) => return false,
+    };
+    if parsed.scheme() != "https" || !parsed.username().is_empty() || parsed.password().is_some() {
+        return false;
+    }
+    match parsed.host_str() {
+        Some(host) => {
+            let h = host.to_ascii_lowercase();
+            h == "pps.whatsapp.net" || h.ends_with(".whatsapp.net")
+        }
+        None => false,
+    }
+}
 
 /// Strictly allows only external HTTP/HTTPS URLs and blocks credentials,
 /// loopback addresses, link-local ranges, and RFC1918 private networks.
@@ -74,11 +161,12 @@ fn is_public_ip(ip: IpAddr) -> bool {
     }
 }
 
-/// Allows navigation inside WhatsApp Web guest views without hijacking to external browser.
+/// Strictly allows top-level navigation inside guest views only to HTTPS `web.whatsapp.com`
+/// (plus `about:blank`, `blob:`, and `data:`), blocking HTTP downgrades and arbitrary subdomains.
 pub fn is_internal_guest_url(raw: &str) -> bool {
     let trimmed = raw.trim();
     if trimmed.is_empty()
-        || trimmed.starts_with("about:")
+        || trimmed == "about:blank"
         || trimmed.starts_with("blob:")
         || trimmed.starts_with("data:")
     {
@@ -86,18 +174,17 @@ pub fn is_internal_guest_url(raw: &str) -> bool {
     }
 
     match Url::parse(trimmed) {
-        Ok(url) => match url.host_str() {
-            Some(host) => {
-                let h = host.to_ascii_lowercase();
-                h == "web.whatsapp.com" || h.ends_with(".whatsapp.com")
-            }
-            None => false,
-        },
+        Ok(url) => {
+            url.scheme() == "https"
+                && url.username().is_empty()
+                && url.password().is_none()
+                && matches!(url.host_str(), Some(h) if h.eq_ignore_ascii_case("web.whatsapp.com"))
+        }
         Err(_) => false,
     }
 }
 
-/// Builds a Tauri proxy URL when the user configures HTTP/HTTPS/SOCKS5 proxy settings.
+/// Builds a Tauri proxy URL when the user configures HTTP/HTTPS/SOCKS proxy settings.
 pub fn build_proxy_url(network: &NetworkSettings) -> Option<Url> {
     let mode = network.proxy_mode.trim().to_ascii_lowercase();
     if mode.is_empty() || mode == "direct" || mode == "none" || mode == "system" {
@@ -114,12 +201,6 @@ pub fn build_proxy_url(network: &NetworkSettings) -> Option<Url> {
         "socks4" => "socks4",
         "https" => "https",
         "http" => "http",
-        "manual" => match network.proxy_type.trim().to_ascii_lowercase().as_str() {
-            "socks5" | "socks5h" => "socks5",
-            "socks4" => "socks4",
-            "https" => "https",
-            _ => "http",
-        },
         _ => match network.proxy_type.trim().to_ascii_lowercase().as_str() {
             "socks5" | "socks5h" => "socks5",
             "socks4" => "socks4",
@@ -170,7 +251,7 @@ mod tests {
 
     #[test]
     fn allows_public_https_and_http_urls() {
-        assert!(is_safe_external_url("https://github.com/Sentinel-Mexico/WhatsNexus-Dekstop"));
+        assert!(is_safe_external_url("https://github.com/Sentinel-Mexico/whatsnexus-dekstop-app"));
         assert!(is_safe_external_url("https://web.whatsapp.com/"));
         assert!(is_safe_external_url("http://example.org/docs"));
     }
@@ -191,11 +272,37 @@ mod tests {
     }
 
     #[test]
-    fn checks_internal_guest_urls() {
+    fn checks_internal_guest_urls_strictly() {
         assert!(is_internal_guest_url("https://web.whatsapp.com/"));
         assert!(is_internal_guest_url("about:blank"));
         assert!(is_internal_guest_url("blob:https://web.whatsapp.com/uuid"));
+        assert!(!is_internal_guest_url("http://web.whatsapp.com/"));
+        assert!(!is_internal_guest_url("https://evil.whatsapp.com/"));
         assert!(!is_internal_guest_url("https://evil.example.com/"));
+    }
+
+    #[test]
+    fn validates_locale_codes_against_traversal() {
+        assert!(is_valid_locale_code("en"));
+        assert!(is_valid_locale_code("zh-CN"));
+        assert!(is_valid_locale_code("tlh"));
+        assert!(!is_valid_locale_code(""));
+        assert!(!is_valid_locale_code(".."));
+        assert!(!is_valid_locale_code("../accounts"));
+        assert!(!is_valid_locale_code("en/../../etc/passwd"));
+        assert!(!is_valid_locale_code("en.json"));
+    }
+
+    #[test]
+    fn validates_avatar_urls() {
+        assert!(is_safe_avatar_url("https://pps.whatsapp.net/v/t61.24694-24/photo.jpg"));
+        assert!(is_safe_avatar_url("https://media.whatsapp.net/img.png"));
+        assert!(is_safe_avatar_url("data:image/png;base64,iVBORw0KGgo="));
+        assert!(!is_safe_avatar_url("javascript:alert(1)"));
+        assert!(!is_safe_avatar_url("http://pps.whatsapp.net/photo.jpg"));
+        assert!(!is_safe_avatar_url("https://evil.example.com/track.png"));
+        assert!(!is_safe_avatar_url("data:image/svg+xml;base64,PHN2Zz4="));
+        assert!(!is_safe_avatar_url("file:///etc/passwd"));
     }
 
     #[test]
@@ -221,5 +328,11 @@ mod tests {
         assert_eq!(sanitize_id("persist:acc_123/foo"), "persist_acc_123_foo");
         assert_eq!(sanitize_id("acc-42_ok"), "acc-42_ok");
         assert_eq!(sanitize_id(""), "default");
+    }
+
+    #[test]
+    fn truncates_unicode_safely() {
+        assert_eq!(truncate_chars("héllo world", 5), "héllo");
+        assert_eq!(truncate_chars("short", 128), "short");
     }
 }

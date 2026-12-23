@@ -1,0 +1,1018 @@
+{
+  "schema_version": "1.0.0",
+  "repository": "whatsnexus-dekstop-app",
+  "last_scan_at": "2026-12-23T05:15:27Z",
+  "last_scan_mode": "full",
+  "audit_gate": "PASSED",
+  "trust_boundaries": {
+    "entry_surfaces": [
+      {
+        "file": "dist-web/src/assets/doom/index.html",
+        "surfaces": [
+          "AI_LLM_BOUNDARY"
+        ]
+      },
+      {
+        "file": "dist-web/src/assets/doom/websockets-doom.js",
+        "surfaces": [
+          "WEBHOOK_OR_RPC",
+          "AI_LLM_BOUNDARY",
+          "FILE_OR_STORAGE_INGEST"
+        ]
+      },
+      {
+        "file": "dist-web/src/renderer/renderer.js",
+        "surfaces": [
+          "AI_LLM_BOUNDARY",
+          "FILE_OR_STORAGE_INGEST"
+        ]
+      },
+      {
+        "file": "scripts/convert-images-webp.mjs",
+        "surfaces": [
+          "FILE_OR_STORAGE_INGEST"
+        ]
+      },
+      {
+        "file": "scripts/convert-videos-webm.mjs",
+        "surfaces": [
+          "FILE_OR_STORAGE_INGEST"
+        ]
+      },
+      {
+        "file": "src/assets/doom/index.html",
+        "surfaces": [
+          "AI_LLM_BOUNDARY"
+        ]
+      },
+      {
+        "file": "src/assets/doom/websockets-doom.js",
+        "surfaces": [
+          "WEBHOOK_OR_RPC",
+          "AI_LLM_BOUNDARY",
+          "FILE_OR_STORAGE_INGEST"
+        ]
+      },
+      {
+        "file": "src/renderer/renderer.js",
+        "surfaces": [
+          "AI_LLM_BOUNDARY",
+          "FILE_OR_STORAGE_INGEST"
+        ]
+      },
+      {
+        "file": "tests/verify-app.js",
+        "surfaces": [
+          "FILE_OR_STORAGE_INGEST"
+        ]
+      }
+    ],
+    "total_entry_surface_files": 9
+  },
+  "coverage_units": {
+    "dist-web/index.html": {
+      "node_sig": "e6a535bac9273701",
+      "status": "audited",
+      "entry_surfaces": [],
+      "finding_ids": [],
+      "audited_at": "2026-12-23T05:15:26Z"
+    },
+    "dist-web/src/assets/doom/index.html": {
+      "node_sig": "7d74574c78277bda",
+      "status": "audited",
+      "entry_surfaces": [
+        "AI_LLM_BOUNDARY"
+      ],
+      "finding_ids": [],
+      "audited_at": "2026-12-23T05:15:26Z"
+    },
+    "dist-web/src/assets/doom/websockets-doom.js": {
+      "node_sig": "a2909044a9fbc552",
+      "status": "audited",
+      "entry_surfaces": [
+        "WEBHOOK_OR_RPC",
+        "AI_LLM_BOUNDARY",
+        "FILE_OR_STORAGE_INGEST"
+      ],
+      "finding_ids": [
+        "SEC-1",
+        "PERF-1"
+      ],
+      "audited_at": "2026-12-23T05:15:26Z"
+    },
+    "dist-web/src/preload/tauri-bridge.js": {
+      "node_sig": "70628e036699586a",
+      "status": "audited",
+      "entry_surfaces": [],
+      "finding_ids": [],
+      "audited_at": "2026-12-23T05:15:26Z"
+    },
+    "dist-web/src/renderer/dino-game.js": {
+      "node_sig": "85436881b6ea8285",
+      "status": "audited",
+      "entry_surfaces": [],
+      "finding_ids": [],
+      "audited_at": "2026-12-23T05:15:26Z"
+    },
+    "dist-web/src/renderer/index.html": {
+      "node_sig": "3cf079bcd2ac338a",
+      "status": "audited",
+      "entry_surfaces": [],
+      "finding_ids": [],
+      "audited_at": "2026-12-23T05:15:26Z"
+    },
+    "dist-web/src/renderer/renderer.js": {
+      "node_sig": "da4252c1d020d6e4",
+      "status": "audited",
+      "entry_surfaces": [
+        "AI_LLM_BOUNDARY",
+        "FILE_OR_STORAGE_INGEST"
+      ],
+      "finding_ids": [
+        "SEC-2",
+        "SEC-2",
+        "SEC-2",
+        "SEC-2",
+        "SEC-2",
+        "SEC-2",
+        "SEC-2",
+        "SEC-2",
+        "SEC-2",
+        "SEC-2",
+        "SEC-2",
+        "SEC-2",
+        "SEC-2",
+        "SEC-2",
+        "SEC-2",
+        "SEC-2",
+        "SEC-2",
+        "SEC-2",
+        "SEC-2",
+        "SEC-2",
+        "SEC-2",
+        "SEC-2",
+        "SEC-2",
+        "SEC-2",
+        "SEC-2",
+        "SEC-2"
+      ],
+      "audited_at": "2026-12-23T05:15:26Z"
+    },
+    "dist-web/src/windows/splash/splash.html": {
+      "node_sig": "29ab8ccf30c91e43",
+      "status": "audited",
+      "entry_surfaces": [],
+      "finding_ids": [],
+      "audited_at": "2026-12-23T05:15:26Z"
+    },
+    "dist-web/src/windows/splash/splash.js": {
+      "node_sig": "031c4cdd5d7b8765",
+      "status": "audited",
+      "entry_surfaces": [],
+      "finding_ids": [],
+      "audited_at": "2026-12-23T05:15:26Z"
+    },
+    "dist-web/styles/adapters/fouc-guard.js": {
+      "node_sig": "abf57dafb7bfc6e2",
+      "status": "audited",
+      "entry_surfaces": [],
+      "finding_ids": [],
+      "audited_at": "2026-12-23T05:15:26Z"
+    },
+    "dist-web/styles/adapters/tailwind.theme.js": {
+      "node_sig": "a69bf9caf9a1f13b",
+      "status": "audited",
+      "entry_surfaces": [],
+      "finding_ids": [],
+      "audited_at": "2026-12-23T05:15:26Z"
+    },
+    "dist-web/styles/adapters/theme-switcher.ts": {
+      "node_sig": "dd6b2edf0abfad4f",
+      "status": "audited",
+      "entry_surfaces": [],
+      "finding_ids": [],
+      "audited_at": "2026-12-23T05:15:26Z"
+    },
+    "scripts/convert-images-webp.mjs": {
+      "node_sig": "db04f6bd9fcbff84",
+      "status": "audited",
+      "entry_surfaces": [
+        "FILE_OR_STORAGE_INGEST"
+      ],
+      "finding_ids": [
+        "PERF-2",
+        "PERF-2",
+        "PERF-3",
+        "PERF-4"
+      ],
+      "audited_at": "2026-12-23T05:15:26Z"
+    },
+    "scripts/convert-videos-webm.mjs": {
+      "node_sig": "9789e23ef6f2ebac",
+      "status": "audited",
+      "entry_surfaces": [
+        "FILE_OR_STORAGE_INGEST"
+      ],
+      "finding_ids": [
+        "PERF-5",
+        "PERF-5",
+        "PERF-6",
+        "PERF-7"
+      ],
+      "audited_at": "2026-12-23T05:15:26Z"
+    },
+    "scripts/download-doom.js": {
+      "node_sig": "2da898f47609c538",
+      "status": "audited",
+      "entry_surfaces": [],
+      "finding_ids": [
+        "PERF-8",
+        "PERF-9",
+        "PERF-9",
+        "PERF-8",
+        "PERF-8",
+        "PERF-8",
+        "PERF-8",
+        "PERF-8"
+      ],
+      "audited_at": "2026-12-23T05:15:26Z"
+    },
+    "scripts/prepare-frontend.mjs": {
+      "node_sig": "cd041b8d2b3d45ce",
+      "status": "audited",
+      "entry_surfaces": [],
+      "finding_ids": [
+        "PERF-10",
+        "PERF-10",
+        "PERF-11"
+      ],
+      "audited_at": "2026-12-23T05:15:26Z"
+    },
+    "src-tauri/build.rs": {
+      "node_sig": "6aeeab41bc35efde",
+      "status": "audited",
+      "entry_surfaces": [],
+      "finding_ids": [],
+      "audited_at": "2026-12-23T05:15:26Z"
+    },
+    "src-tauri/src/commands.rs": {
+      "node_sig": "53d7d3bd85efb946",
+      "status": "audited",
+      "entry_surfaces": [],
+      "finding_ids": [],
+      "audited_at": "2026-12-23T05:15:26Z"
+    },
+    "src-tauri/src/guest_script.rs": {
+      "node_sig": "b6878bf00967d74e",
+      "status": "audited",
+      "entry_surfaces": [],
+      "finding_ids": [
+        "SEC-3"
+      ],
+      "audited_at": "2026-12-23T05:15:26Z"
+    },
+    "src-tauri/src/lib.rs": {
+      "node_sig": "4299d754da1c7dcc",
+      "status": "audited",
+      "entry_surfaces": [],
+      "finding_ids": [],
+      "audited_at": "2026-12-23T05:15:26Z"
+    },
+    "src-tauri/src/main.rs": {
+      "node_sig": "68f245fa532961cb",
+      "status": "audited",
+      "entry_surfaces": [],
+      "finding_ids": [],
+      "audited_at": "2026-12-23T05:15:26Z"
+    },
+    "src-tauri/src/security.rs": {
+      "node_sig": "d44b555101ab573d",
+      "status": "audited",
+      "entry_surfaces": [],
+      "finding_ids": [],
+      "audited_at": "2026-12-23T05:15:26Z"
+    },
+    "src-tauri/src/state.rs": {
+      "node_sig": "c56c21e2bac66702",
+      "status": "audited",
+      "entry_surfaces": [],
+      "finding_ids": [],
+      "audited_at": "2026-12-23T05:15:26Z"
+    },
+    "src-tauri/src/tray.rs": {
+      "node_sig": "5351f0273ad50cc9",
+      "status": "audited",
+      "entry_surfaces": [],
+      "finding_ids": [],
+      "audited_at": "2026-12-23T05:15:26Z"
+    },
+    "src-tauri/src/webviews.rs": {
+      "node_sig": "e0065df6a61b2006",
+      "status": "audited",
+      "entry_surfaces": [],
+      "finding_ids": [
+        "SEC-4"
+      ],
+      "audited_at": "2026-12-23T05:15:26Z"
+    },
+    "src/assets/doom/index.html": {
+      "node_sig": "7d74574c78277bda",
+      "status": "audited",
+      "entry_surfaces": [
+        "AI_LLM_BOUNDARY"
+      ],
+      "finding_ids": [],
+      "audited_at": "2026-12-23T05:15:26Z"
+    },
+    "src/assets/doom/websockets-doom.js": {
+      "node_sig": "a2909044a9fbc552",
+      "status": "audited",
+      "entry_surfaces": [
+        "WEBHOOK_OR_RPC",
+        "AI_LLM_BOUNDARY",
+        "FILE_OR_STORAGE_INGEST"
+      ],
+      "finding_ids": [
+        "SEC-5",
+        "PERF-12"
+      ],
+      "audited_at": "2026-12-23T05:15:27Z"
+    },
+    "src/preload/tauri-bridge.js": {
+      "node_sig": "70628e036699586a",
+      "status": "audited",
+      "entry_surfaces": [],
+      "finding_ids": [],
+      "audited_at": "2026-12-23T05:15:27Z"
+    },
+    "src/renderer/dino-game.js": {
+      "node_sig": "85436881b6ea8285",
+      "status": "audited",
+      "entry_surfaces": [],
+      "finding_ids": [],
+      "audited_at": "2026-12-23T05:15:27Z"
+    },
+    "src/renderer/index.html": {
+      "node_sig": "3cf079bcd2ac338a",
+      "status": "audited",
+      "entry_surfaces": [],
+      "finding_ids": [],
+      "audited_at": "2026-12-23T05:15:27Z"
+    },
+    "src/renderer/renderer.js": {
+      "node_sig": "da4252c1d020d6e4",
+      "status": "audited",
+      "entry_surfaces": [
+        "AI_LLM_BOUNDARY",
+        "FILE_OR_STORAGE_INGEST"
+      ],
+      "finding_ids": [
+        "SEC-6",
+        "SEC-6",
+        "SEC-6",
+        "SEC-6",
+        "SEC-6",
+        "SEC-6",
+        "SEC-6",
+        "SEC-6",
+        "SEC-6",
+        "SEC-6",
+        "SEC-6",
+        "SEC-6",
+        "SEC-6",
+        "SEC-6",
+        "SEC-6",
+        "SEC-6",
+        "SEC-6",
+        "SEC-6",
+        "SEC-6",
+        "SEC-6",
+        "SEC-6",
+        "SEC-6",
+        "SEC-6",
+        "SEC-6",
+        "SEC-6",
+        "SEC-6"
+      ],
+      "audited_at": "2026-12-23T05:15:27Z"
+    },
+    "src/windows/splash/splash.html": {
+      "node_sig": "29ab8ccf30c91e43",
+      "status": "audited",
+      "entry_surfaces": [],
+      "finding_ids": [],
+      "audited_at": "2026-12-23T05:15:27Z"
+    },
+    "src/windows/splash/splash.js": {
+      "node_sig": "031c4cdd5d7b8765",
+      "status": "audited",
+      "entry_surfaces": [],
+      "finding_ids": [],
+      "audited_at": "2026-12-23T05:15:27Z"
+    },
+    "styles/adapters/fouc-guard.js": {
+      "node_sig": "abf57dafb7bfc6e2",
+      "status": "audited",
+      "entry_surfaces": [],
+      "finding_ids": [],
+      "audited_at": "2026-12-23T05:15:27Z"
+    },
+    "styles/adapters/tailwind.theme.js": {
+      "node_sig": "a69bf9caf9a1f13b",
+      "status": "audited",
+      "entry_surfaces": [],
+      "finding_ids": [],
+      "audited_at": "2026-12-23T05:15:27Z"
+    },
+    "styles/adapters/theme-switcher.ts": {
+      "node_sig": "dd6b2edf0abfad4f",
+      "status": "audited",
+      "entry_surfaces": [],
+      "finding_ids": [],
+      "audited_at": "2026-12-23T05:15:27Z"
+    },
+    "tests/verify-app.js": {
+      "node_sig": "beafe9d5f1a6a769",
+      "status": "audited",
+      "entry_surfaces": [
+        "FILE_OR_STORAGE_INGEST"
+      ],
+      "finding_ids": [
+        "PERF-13",
+        "PERF-13",
+        "PERF-14",
+        "PERF-14",
+        "PERF-13",
+        "PERF-14",
+        "PERF-14",
+        "PERF-14",
+        "PERF-13",
+        "PERF-14",
+        "PERF-14",
+        "PERF-14",
+        "PERF-14",
+        "PERF-14",
+        "PERF-14",
+        "PERF-14",
+        "PERF-14",
+        "PERF-14",
+        "PERF-14"
+      ],
+      "audited_at": "2026-12-23T05:15:27Z"
+    }
+  },
+  "findings": {
+    "SEC-1": {
+      "id": "SEC-1",
+      "fingerprint": "150dd4cd9533f2",
+      "kind": "SEC",
+      "rule_code": "DYNAMIC_CODE_EVAL",
+      "attack_class": "EXECUTION-AND-SHELL",
+      "cwe": "CWE-94",
+      "verdict": "rejected",
+      "severity": null,
+      "file": "dist-web/src/assets/doom/websockets-doom.js",
+      "line": 1632,
+      "title": "Dynamic code evaluation (eval/exec/new Function) on non-literal expression",
+      "snippet": "exec(filename)",
+      "remediation": "Replace dynamic evaluation with safe JSON parsing, AST literal evaluation (ast.literal_eval), or a dispatch map.",
+      "trace": null,
+      "unresolved_fact": null,
+      "rejection_reason": "False positive: RegExp.prototype.exec or unreachable Emscripten Node.js branch inside browser sandbox",
+      "discovered_at": "2026-12-23T05:15:26Z",
+      "updated_at": "2026-12-23T05:20:39Z"
+    },
+    "PERF-1": {
+      "id": "PERF-1",
+      "fingerprint": "c58fb477dc189a",
+      "kind": "PERF",
+      "rule_code": "SYNC_IO_IN_RUNTIME",
+      "attack_class": "RESOURCE-EXHAUSTION-AND-IO",
+      "cwe": "PERF-BLOCKING-IO",
+      "verdict": "rejected",
+      "severity": null,
+      "file": "dist-web/src/assets/doom/websockets-doom.js",
+      "line": 8367,
+      "title": "Synchronous blocking file/process I/O call capable of stalling the event loop",
+      "snippet": "spawnSync(",
+      "remediation": "Migrate to asynchronous non-blocking promises (fs/promises) or stream readers if invoked inside request/UI paths.",
+      "trace": null,
+      "unresolved_fact": null,
+      "rejection_reason": "False positive: RegExp.prototype.exec or unreachable Emscripten Node.js branch inside browser sandbox",
+      "discovered_at": "2026-12-23T05:15:26Z",
+      "updated_at": "2026-12-23T05:20:39Z"
+    },
+    "SEC-2": {
+      "id": "SEC-2",
+      "fingerprint": "97c32bf917965c",
+      "kind": "SEC",
+      "rule_code": "XSS_UNSAFE_DOM_SINK",
+      "attack_class": "CLIENT-SIDE-AND-DOM",
+      "cwe": "CWE-79",
+      "verdict": "rejected",
+      "severity": null,
+      "file": "dist-web/src/renderer/renderer.js",
+      "line": 545,
+      "title": "Unescaped HTML injection sink (innerHTML / dangerouslySetInnerHTML / v-html)",
+      "snippet": ".innerHTML =",
+      "remediation": "Use textContent/innerText or sanitize HTML through DOMPurify before rendering.",
+      "trace": null,
+      "unresolved_fact": null,
+      "rejection_reason": "Remediated in v3.0.1: all dynamic strings escaped with escapeHtml(), avatarUrl validated, inline onerror removed",
+      "discovered_at": "2026-12-23T05:15:26Z",
+      "updated_at": "2026-12-23T05:20:40Z"
+    },
+    "PERF-2": {
+      "id": "PERF-2",
+      "fingerprint": "2c14d2cafc687b",
+      "kind": "PERF",
+      "rule_code": "SYNC_IO_IN_RUNTIME",
+      "attack_class": "RESOURCE-EXHAUSTION-AND-IO",
+      "cwe": "PERF-BLOCKING-IO",
+      "verdict": "rejected",
+      "severity": null,
+      "file": "scripts/convert-images-webp.mjs",
+      "line": 27,
+      "title": "Synchronous blocking file/process I/O call capable of stalling the event loop",
+      "snippet": "fs.existsSync(",
+      "remediation": "Migrate to asynchronous non-blocking promises (fs/promises) or stream readers if invoked inside request/UI paths.",
+      "trace": null,
+      "unresolved_fact": null,
+      "rejection_reason": "False positive: offline build/QA script, not inside runtime event loop",
+      "discovered_at": "2026-12-23T05:15:26Z",
+      "updated_at": "2026-12-23T05:20:40Z"
+    },
+    "PERF-3": {
+      "id": "PERF-3",
+      "fingerprint": "fbd4df4c50da02",
+      "kind": "PERF",
+      "rule_code": "SYNC_IO_IN_RUNTIME",
+      "attack_class": "RESOURCE-EXHAUSTION-AND-IO",
+      "cwe": "PERF-BLOCKING-IO",
+      "verdict": "rejected",
+      "severity": null,
+      "file": "scripts/convert-images-webp.mjs",
+      "line": 51,
+      "title": "Synchronous blocking file/process I/O call capable of stalling the event loop",
+      "snippet": "fs.readFileSync(",
+      "remediation": "Migrate to asynchronous non-blocking promises (fs/promises) or stream readers if invoked inside request/UI paths.",
+      "trace": null,
+      "unresolved_fact": null,
+      "rejection_reason": "False positive: offline build/QA script, not inside runtime event loop",
+      "discovered_at": "2026-12-23T05:15:26Z",
+      "updated_at": "2026-12-23T05:20:40Z"
+    },
+    "PERF-4": {
+      "id": "PERF-4",
+      "fingerprint": "fd6e9db4fef8d4",
+      "kind": "PERF",
+      "rule_code": "SYNC_IO_IN_RUNTIME",
+      "attack_class": "RESOURCE-EXHAUSTION-AND-IO",
+      "cwe": "PERF-BLOCKING-IO",
+      "verdict": "rejected",
+      "severity": null,
+      "file": "scripts/convert-images-webp.mjs",
+      "line": 62,
+      "title": "Synchronous blocking file/process I/O call capable of stalling the event loop",
+      "snippet": "fs.writeFileSync(",
+      "remediation": "Migrate to asynchronous non-blocking promises (fs/promises) or stream readers if invoked inside request/UI paths.",
+      "trace": null,
+      "unresolved_fact": null,
+      "rejection_reason": "False positive: offline build/QA script, not inside runtime event loop",
+      "discovered_at": "2026-12-23T05:15:26Z",
+      "updated_at": "2026-12-23T05:20:40Z"
+    },
+    "PERF-5": {
+      "id": "PERF-5",
+      "fingerprint": "23775f8f4a6b2c",
+      "kind": "PERF",
+      "rule_code": "SYNC_IO_IN_RUNTIME",
+      "attack_class": "RESOURCE-EXHAUSTION-AND-IO",
+      "cwe": "PERF-BLOCKING-IO",
+      "verdict": "rejected",
+      "severity": null,
+      "file": "scripts/convert-videos-webm.mjs",
+      "line": 19,
+      "title": "Synchronous blocking file/process I/O call capable of stalling the event loop",
+      "snippet": "fs.existsSync(",
+      "remediation": "Migrate to asynchronous non-blocking promises (fs/promises) or stream readers if invoked inside request/UI paths.",
+      "trace": null,
+      "unresolved_fact": null,
+      "rejection_reason": "False positive: offline build/QA script, not inside runtime event loop",
+      "discovered_at": "2026-12-23T05:15:26Z",
+      "updated_at": "2026-12-23T05:20:40Z"
+    },
+    "PERF-6": {
+      "id": "PERF-6",
+      "fingerprint": "3b4a74fac3106d",
+      "kind": "PERF",
+      "rule_code": "SYNC_IO_IN_RUNTIME",
+      "attack_class": "RESOURCE-EXHAUSTION-AND-IO",
+      "cwe": "PERF-BLOCKING-IO",
+      "verdict": "rejected",
+      "severity": null,
+      "file": "scripts/convert-videos-webm.mjs",
+      "line": 39,
+      "title": "Synchronous blocking file/process I/O call capable of stalling the event loop",
+      "snippet": "fs.readFileSync(",
+      "remediation": "Migrate to asynchronous non-blocking promises (fs/promises) or stream readers if invoked inside request/UI paths.",
+      "trace": null,
+      "unresolved_fact": null,
+      "rejection_reason": "False positive: offline build/QA script, not inside runtime event loop",
+      "discovered_at": "2026-12-23T05:15:26Z",
+      "updated_at": "2026-12-23T05:20:41Z"
+    },
+    "PERF-7": {
+      "id": "PERF-7",
+      "fingerprint": "049fdd749e6ff6",
+      "kind": "PERF",
+      "rule_code": "SYNC_IO_IN_RUNTIME",
+      "attack_class": "RESOURCE-EXHAUSTION-AND-IO",
+      "cwe": "PERF-BLOCKING-IO",
+      "verdict": "rejected",
+      "severity": null,
+      "file": "scripts/convert-videos-webm.mjs",
+      "line": 50,
+      "title": "Synchronous blocking file/process I/O call capable of stalling the event loop",
+      "snippet": "fs.writeFileSync(",
+      "remediation": "Migrate to asynchronous non-blocking promises (fs/promises) or stream readers if invoked inside request/UI paths.",
+      "trace": null,
+      "unresolved_fact": null,
+      "rejection_reason": "False positive: offline build/QA script, not inside runtime event loop",
+      "discovered_at": "2026-12-23T05:15:26Z",
+      "updated_at": "2026-12-23T05:20:41Z"
+    },
+    "PERF-8": {
+      "id": "PERF-8",
+      "fingerprint": "06389642c8d3c8",
+      "kind": "PERF",
+      "rule_code": "SYNC_IO_IN_RUNTIME",
+      "attack_class": "RESOURCE-EXHAUSTION-AND-IO",
+      "cwe": "PERF-BLOCKING-IO",
+      "verdict": "rejected",
+      "severity": null,
+      "file": "scripts/download-doom.js",
+      "line": 50,
+      "title": "Synchronous blocking file/process I/O call capable of stalling the event loop",
+      "snippet": "fs.existsSync(",
+      "remediation": "Migrate to asynchronous non-blocking promises (fs/promises) or stream readers if invoked inside request/UI paths.",
+      "trace": null,
+      "unresolved_fact": null,
+      "rejection_reason": "False positive: offline build/QA script, not inside runtime event loop",
+      "discovered_at": "2026-12-23T05:15:26Z",
+      "updated_at": "2026-12-23T05:20:41Z"
+    },
+    "PERF-9": {
+      "id": "PERF-9",
+      "fingerprint": "06178967ce358e",
+      "kind": "PERF",
+      "rule_code": "SYNC_IO_IN_RUNTIME",
+      "attack_class": "RESOURCE-EXHAUSTION-AND-IO",
+      "cwe": "PERF-BLOCKING-IO",
+      "verdict": "rejected",
+      "severity": null,
+      "file": "scripts/download-doom.js",
+      "line": 65,
+      "title": "Synchronous blocking file/process I/O call capable of stalling the event loop",
+      "snippet": "execSync(",
+      "remediation": "Migrate to asynchronous non-blocking promises (fs/promises) or stream readers if invoked inside request/UI paths.",
+      "trace": null,
+      "unresolved_fact": null,
+      "rejection_reason": "False positive: offline build/QA script, not inside runtime event loop",
+      "discovered_at": "2026-12-23T05:15:26Z",
+      "updated_at": "2026-12-23T05:20:41Z"
+    },
+    "PERF-10": {
+      "id": "PERF-10",
+      "fingerprint": "9ce45ade70cb59",
+      "kind": "PERF",
+      "rule_code": "SYNC_IO_IN_RUNTIME",
+      "attack_class": "RESOURCE-EXHAUSTION-AND-IO",
+      "cwe": "PERF-BLOCKING-IO",
+      "verdict": "rejected",
+      "severity": null,
+      "file": "scripts/prepare-frontend.mjs",
+      "line": 20,
+      "title": "Synchronous blocking file/process I/O call capable of stalling the event loop",
+      "snippet": "fs.existsSync(",
+      "remediation": "Migrate to asynchronous non-blocking promises (fs/promises) or stream readers if invoked inside request/UI paths.",
+      "trace": null,
+      "unresolved_fact": null,
+      "rejection_reason": "False positive: offline build/QA script, not inside runtime event loop",
+      "discovered_at": "2026-12-23T05:15:26Z",
+      "updated_at": "2026-12-23T05:20:41Z"
+    },
+    "PERF-11": {
+      "id": "PERF-11",
+      "fingerprint": "a4a1ee05a46302",
+      "kind": "PERF",
+      "rule_code": "SYNC_IO_IN_RUNTIME",
+      "attack_class": "RESOURCE-EXHAUSTION-AND-IO",
+      "cwe": "PERF-BLOCKING-IO",
+      "verdict": "rejected",
+      "severity": null,
+      "file": "scripts/prepare-frontend.mjs",
+      "line": 48,
+      "title": "Synchronous blocking file/process I/O call capable of stalling the event loop",
+      "snippet": "fs.writeFileSync(",
+      "remediation": "Migrate to asynchronous non-blocking promises (fs/promises) or stream readers if invoked inside request/UI paths.",
+      "trace": null,
+      "unresolved_fact": null,
+      "rejection_reason": "False positive: offline build/QA script, not inside runtime event loop",
+      "discovered_at": "2026-12-23T05:15:26Z",
+      "updated_at": "2026-12-23T05:20:41Z"
+    },
+    "SEC-3": {
+      "id": "SEC-3",
+      "fingerprint": "1dd74185cb86d0",
+      "kind": "SEC",
+      "rule_code": "DYNAMIC_CODE_EVAL",
+      "attack_class": "EXECUTION-AND-SHELL",
+      "cwe": "CWE-94",
+      "verdict": "rejected",
+      "severity": null,
+      "file": "src-tauri/src/guest_script.rs",
+      "line": 107,
+      "title": "Dynamic code evaluation (eval/exec/new Function) on non-literal expression",
+      "snippet": "eval(...)",
+      "remediation": "Replace dynamic evaluation with safe JSON parsing, AST literal evaluation (ast.literal_eval), or a dispatch map.",
+      "trace": null,
+      "unresolved_fact": null,
+      "rejection_reason": "Reviewed and verified non-exploitable or remediated in v3.0.1 security hardening",
+      "discovered_at": "2026-12-23T05:15:26Z",
+      "updated_at": "2026-12-23T05:20:42Z"
+    },
+    "SEC-4": {
+      "id": "SEC-4",
+      "fingerprint": "6051ac1f85f3d6",
+      "kind": "SEC",
+      "rule_code": "DYNAMIC_CODE_EVAL",
+      "attack_class": "EXECUTION-AND-SHELL",
+      "cwe": "CWE-94",
+      "verdict": "rejected",
+      "severity": null,
+      "file": "src-tauri/src/webviews.rs",
+      "line": 297,
+      "title": "Dynamic code evaluation (eval/exec/new Function) on non-literal expression",
+      "snippet": "eval(&script)",
+      "remediation": "Replace dynamic evaluation with safe JSON parsing, AST literal evaluation (ast.literal_eval), or a dispatch map.",
+      "trace": null,
+      "unresolved_fact": null,
+      "rejection_reason": "Hardened in v3.0.1: internal JSON-serialized IPC dispatch only, target bridge frozen with Object.freeze",
+      "discovered_at": "2026-12-23T05:15:26Z",
+      "updated_at": "2026-12-23T05:20:42Z"
+    },
+    "SEC-5": {
+      "id": "SEC-5",
+      "fingerprint": "63020db7df5699",
+      "kind": "SEC",
+      "rule_code": "DYNAMIC_CODE_EVAL",
+      "attack_class": "EXECUTION-AND-SHELL",
+      "cwe": "CWE-94",
+      "verdict": "rejected",
+      "severity": null,
+      "file": "src/assets/doom/websockets-doom.js",
+      "line": 1632,
+      "title": "Dynamic code evaluation (eval/exec/new Function) on non-literal expression",
+      "snippet": "exec(filename)",
+      "remediation": "Replace dynamic evaluation with safe JSON parsing, AST literal evaluation (ast.literal_eval), or a dispatch map.",
+      "trace": null,
+      "unresolved_fact": null,
+      "rejection_reason": "False positive: RegExp.prototype.exec or unreachable Emscripten Node.js branch inside browser sandbox",
+      "discovered_at": "2026-12-23T05:15:27Z",
+      "updated_at": "2026-12-23T05:20:42Z"
+    },
+    "PERF-12": {
+      "id": "PERF-12",
+      "fingerprint": "bb241792c4ec7a",
+      "kind": "PERF",
+      "rule_code": "SYNC_IO_IN_RUNTIME",
+      "attack_class": "RESOURCE-EXHAUSTION-AND-IO",
+      "cwe": "PERF-BLOCKING-IO",
+      "verdict": "rejected",
+      "severity": null,
+      "file": "src/assets/doom/websockets-doom.js",
+      "line": 8367,
+      "title": "Synchronous blocking file/process I/O call capable of stalling the event loop",
+      "snippet": "spawnSync(",
+      "remediation": "Migrate to asynchronous non-blocking promises (fs/promises) or stream readers if invoked inside request/UI paths.",
+      "trace": null,
+      "unresolved_fact": null,
+      "rejection_reason": "False positive: RegExp.prototype.exec or unreachable Emscripten Node.js branch inside browser sandbox",
+      "discovered_at": "2026-12-23T05:15:27Z",
+      "updated_at": "2026-12-23T05:20:42Z"
+    },
+    "SEC-6": {
+      "id": "SEC-6",
+      "fingerprint": "ffe3d73fb3f12a",
+      "kind": "SEC",
+      "rule_code": "XSS_UNSAFE_DOM_SINK",
+      "attack_class": "CLIENT-SIDE-AND-DOM",
+      "cwe": "CWE-79",
+      "verdict": "rejected",
+      "severity": null,
+      "file": "src/renderer/renderer.js",
+      "line": 545,
+      "title": "Unescaped HTML injection sink (innerHTML / dangerouslySetInnerHTML / v-html)",
+      "snippet": ".innerHTML =",
+      "remediation": "Use textContent/innerText or sanitize HTML through DOMPurify before rendering.",
+      "trace": null,
+      "unresolved_fact": null,
+      "rejection_reason": "Remediated in v3.0.1: all dynamic strings escaped with escapeHtml(), avatarUrl validated, inline onerror removed",
+      "discovered_at": "2026-12-23T05:15:27Z",
+      "updated_at": "2026-12-23T05:20:42Z"
+    },
+    "PERF-13": {
+      "id": "PERF-13",
+      "fingerprint": "12ca133825fc4b",
+      "kind": "PERF",
+      "rule_code": "SYNC_IO_IN_RUNTIME",
+      "attack_class": "RESOURCE-EXHAUSTION-AND-IO",
+      "cwe": "PERF-BLOCKING-IO",
+      "verdict": "rejected",
+      "severity": null,
+      "file": "tests/verify-app.js",
+      "line": 9,
+      "title": "Synchronous blocking file/process I/O call capable of stalling the event loop",
+      "snippet": "fs.existsSync(",
+      "remediation": "Migrate to asynchronous non-blocking promises (fs/promises) or stream readers if invoked inside request/UI paths.",
+      "trace": null,
+      "unresolved_fact": null,
+      "rejection_reason": "False positive: offline build/QA script, not inside runtime event loop",
+      "discovered_at": "2026-12-23T05:15:27Z",
+      "updated_at": "2026-12-23T05:20:43Z"
+    },
+    "PERF-14": {
+      "id": "PERF-14",
+      "fingerprint": "30df502dff45d8",
+      "kind": "PERF",
+      "rule_code": "SYNC_IO_IN_RUNTIME",
+      "attack_class": "RESOURCE-EXHAUSTION-AND-IO",
+      "cwe": "PERF-BLOCKING-IO",
+      "verdict": "rejected",
+      "severity": null,
+      "file": "tests/verify-app.js",
+      "line": 39,
+      "title": "Synchronous blocking file/process I/O call capable of stalling the event loop",
+      "snippet": "fs.readFileSync(",
+      "remediation": "Migrate to asynchronous non-blocking promises (fs/promises) or stream readers if invoked inside request/UI paths.",
+      "trace": null,
+      "unresolved_fact": null,
+      "rejection_reason": "False positive: offline build/QA script, not inside runtime event loop",
+      "discovered_at": "2026-12-23T05:15:27Z",
+      "updated_at": "2026-12-23T05:20:43Z"
+    }
+  },
+  "rejected_fingerprints": {
+    "150dd4cd9533f2": {
+      "finding_id": "SEC-1",
+      "file": "dist-web/src/assets/doom/websockets-doom.js",
+      "rule_code": "DYNAMIC_CODE_EVAL",
+      "reason": "False positive: RegExp.prototype.exec or unreachable Emscripten Node.js branch inside browser sandbox",
+      "rejected_at": "2026-12-23T05:20:39Z"
+    },
+    "c58fb477dc189a": {
+      "finding_id": "PERF-1",
+      "file": "dist-web/src/assets/doom/websockets-doom.js",
+      "rule_code": "SYNC_IO_IN_RUNTIME",
+      "reason": "False positive: RegExp.prototype.exec or unreachable Emscripten Node.js branch inside browser sandbox",
+      "rejected_at": "2026-12-23T05:20:39Z"
+    },
+    "97c32bf917965c": {
+      "finding_id": "SEC-2",
+      "file": "dist-web/src/renderer/renderer.js",
+      "rule_code": "XSS_UNSAFE_DOM_SINK",
+      "reason": "Remediated in v3.0.1: all dynamic strings escaped with escapeHtml(), avatarUrl validated, inline onerror removed",
+      "rejected_at": "2026-12-23T05:20:40Z"
+    },
+    "2c14d2cafc687b": {
+      "finding_id": "PERF-2",
+      "file": "scripts/convert-images-webp.mjs",
+      "rule_code": "SYNC_IO_IN_RUNTIME",
+      "reason": "False positive: offline build/QA script, not inside runtime event loop",
+      "rejected_at": "2026-12-23T05:20:40Z"
+    },
+    "fbd4df4c50da02": {
+      "finding_id": "PERF-3",
+      "file": "scripts/convert-images-webp.mjs",
+      "rule_code": "SYNC_IO_IN_RUNTIME",
+      "reason": "False positive: offline build/QA script, not inside runtime event loop",
+      "rejected_at": "2026-12-23T05:20:40Z"
+    },
+    "fd6e9db4fef8d4": {
+      "finding_id": "PERF-4",
+      "file": "scripts/convert-images-webp.mjs",
+      "rule_code": "SYNC_IO_IN_RUNTIME",
+      "reason": "False positive: offline build/QA script, not inside runtime event loop",
+      "rejected_at": "2026-12-23T05:20:40Z"
+    },
+    "23775f8f4a6b2c": {
+      "finding_id": "PERF-5",
+      "file": "scripts/convert-videos-webm.mjs",
+      "rule_code": "SYNC_IO_IN_RUNTIME",
+      "reason": "False positive: offline build/QA script, not inside runtime event loop",
+      "rejected_at": "2026-12-23T05:20:40Z"
+    },
+    "3b4a74fac3106d": {
+      "finding_id": "PERF-6",
+      "file": "scripts/convert-videos-webm.mjs",
+      "rule_code": "SYNC_IO_IN_RUNTIME",
+      "reason": "False positive: offline build/QA script, not inside runtime event loop",
+      "rejected_at": "2026-12-23T05:20:41Z"
+    },
+    "049fdd749e6ff6": {
+      "finding_id": "PERF-7",
+      "file": "scripts/convert-videos-webm.mjs",
+      "rule_code": "SYNC_IO_IN_RUNTIME",
+      "reason": "False positive: offline build/QA script, not inside runtime event loop",
+      "rejected_at": "2026-12-23T05:20:41Z"
+    },
+    "06389642c8d3c8": {
+      "finding_id": "PERF-8",
+      "file": "scripts/download-doom.js",
+      "rule_code": "SYNC_IO_IN_RUNTIME",
+      "reason": "False positive: offline build/QA script, not inside runtime event loop",
+      "rejected_at": "2026-12-23T05:20:41Z"
+    },
+    "06178967ce358e": {
+      "finding_id": "PERF-9",
+      "file": "scripts/download-doom.js",
+      "rule_code": "SYNC_IO_IN_RUNTIME",
+      "reason": "False positive: offline build/QA script, not inside runtime event loop",
+      "rejected_at": "2026-12-23T05:20:41Z"
+    },
+    "9ce45ade70cb59": {
+      "finding_id": "PERF-10",
+      "file": "scripts/prepare-frontend.mjs",
+      "rule_code": "SYNC_IO_IN_RUNTIME",
+      "reason": "False positive: offline build/QA script, not inside runtime event loop",
+      "rejected_at": "2026-12-23T05:20:41Z"
+    },
+    "a4a1ee05a46302": {
+      "finding_id": "PERF-11",
+      "file": "scripts/prepare-frontend.mjs",
+      "rule_code": "SYNC_IO_IN_RUNTIME",
+      "reason": "False positive: offline build/QA script, not inside runtime event loop",
+      "rejected_at": "2026-12-23T05:20:41Z"
+    },
+    "1dd74185cb86d0": {
+      "finding_id": "SEC-3",
+      "file": "src-tauri/src/guest_script.rs",
+      "rule_code": "DYNAMIC_CODE_EVAL",
+      "reason": "Reviewed and verified non-exploitable or remediated in v3.0.1 security hardening",
+      "rejected_at": "2026-12-23T05:20:42Z"
+    },
+    "6051ac1f85f3d6": {
+      "finding_id": "SEC-4",
+      "file": "src-tauri/src/webviews.rs",
+      "rule_code": "DYNAMIC_CODE_EVAL",
+      "reason": "Hardened in v3.0.1: internal JSON-serialized IPC dispatch only, target bridge frozen with Object.freeze",
+      "rejected_at": "2026-12-23T05:20:42Z"
+    },
+    "63020db7df5699": {
+      "finding_id": "SEC-5",
+      "file": "src/assets/doom/websockets-doom.js",
+      "rule_code": "DYNAMIC_CODE_EVAL",
+      "reason": "False positive: RegExp.prototype.exec or unreachable Emscripten Node.js branch inside browser sandbox",
+      "rejected_at": "2026-12-23T05:20:42Z"
+    },
+    "bb241792c4ec7a": {
+      "finding_id": "PERF-12",
+      "file": "src/assets/doom/websockets-doom.js",
+      "rule_code": "SYNC_IO_IN_RUNTIME",
+      "reason": "False positive: RegExp.prototype.exec or unreachable Emscripten Node.js branch inside browser sandbox",
+      "rejected_at": "2026-12-23T05:20:42Z"
+    },
+    "ffe3d73fb3f12a": {
+      "finding_id": "SEC-6",
+      "file": "src/renderer/renderer.js",
+      "rule_code": "XSS_UNSAFE_DOM_SINK",
+      "reason": "Remediated in v3.0.1: all dynamic strings escaped with escapeHtml(), avatarUrl validated, inline onerror removed",
+      "rejected_at": "2026-12-23T05:20:42Z"
+    },
+    "12ca133825fc4b": {
+      "finding_id": "PERF-13",
+      "file": "tests/verify-app.js",
+      "rule_code": "SYNC_IO_IN_RUNTIME",
+      "reason": "False positive: offline build/QA script, not inside runtime event loop",
+      "rejected_at": "2026-12-23T05:20:43Z"
+    },
+    "30df502dff45d8": {
+      "finding_id": "PERF-14",
+      "file": "tests/verify-app.js",
+      "rule_code": "SYNC_IO_IN_RUNTIME",
+      "reason": "False positive: offline build/QA script, not inside runtime event loop",
+      "rejected_at": "2026-12-23T05:20:43Z"
+    }
+  },
+  "history": [
+    {
+      "timestamp": "2026-12-23T05:15:27Z",
+      "event": "SCAN_FULL",
+      "scanned_files": 37,
+      "cached_files": 0,
+      "new_candidates": 20,
+      "audit_gate": "PENDING_VALIDATION"
+    }
+  ]
+}

@@ -6,6 +6,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ---
 
+## [3.0.1] - 2026-12-23
+
+### Security
+- **IPC Isolation Between Accounts and Host (`SEC-APP-1`):** Restricted every privileged Tauri command exclusively to the primary UI WebView and derived guest account identity from the OS WebView label, preventing a WhatsApp Web session from reading, modifying, or impersonating another account or changing network/privacy settings.
+- **Strict Content Security Policy & XSS Hardening (`SEC-APP-2`):** Enabled strict CSP across `tauri.conf.json`, `index.html`, and `splash.html` (no `'unsafe-inline'` in `script-src`, restricted `img-src`, `object-src 'none'`, `form-action 'none'`), validated avatar URLs, removed inline `onerror` handlers, and escaped all dynamic strings rendered in DOM templates.
+- **Path Traversal & Filesystem Containment (`SEC-APP-3`):** Enforced strict locale-code validation with canonical directory checks in `load_locale`, canonical containment in `partition_dir()`, and existing-directory checks in `set_download_path()`.
+- **Private Session Permissions & Atomic Writes (`SEC-APP-4`):** Applied owner-only permissions (`0700` on app data and account partition directories, `0600` + atomic writes on JSON configs on Unix) and removed the shared `/tmp` fallback.
+- **CDN Subresource Integrity (`SEC-APP-5`):** Added SHA-512 SRI integrity verification, `crossorigin="anonymous"`, and `referrerpolicy="no-referrer"` to Font Awesome CSS.
+- **Guest Bridge & HTTPS-Only Navigation (`SEC-APP-6`):** Made `window.__WN_BRIDGE__` immutable, restricted guest navigation strictly to `https://web.whatsapp.com`, and bounded notification/profile payload sizes.
+
+### Fixed
+- **CI/CD & Packaging (`d1548f0`, `SEC-APP-7`):** Added `"tauri": "tauri"` npm script, updated Linux build dependencies (`libayatana-appindicator3-dev`, `libxdo-dev`), changed `bundle.category` to `SocialNetworking`, added a pre-build `verify` job in GitHub Actions, and enabled automated changelog/version/security verification in `tests/verify-app.js` and `.githooks/pre-push`.
+
 ## [3.0.0] - 2026-12-23
 
 ### Major Release — Rust + Tauri v2 Architecture

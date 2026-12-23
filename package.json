@@ -1,6 +1,6 @@
 {
   "name": "whatsnexus",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "description": "Multi-account WhatsApp Web client powered by Rust and Tauri v2",
   "scripts": {
     "prepare:frontend": "node scripts/prepare-frontend.mjs",
@@ -10,6 +10,7 @@
     "tauri": "tauri",
     "build:release": "node scripts/prepare-frontend.mjs && cargo build --release --manifest-path src-tauri/Cargo.toml",
     "test": "node tests/verify-app.js && cargo test --manifest-path src-tauri/Cargo.toml",
+    "setup:hooks": "git config core.hooksPath .githooks",
     "optimize:media": "node scripts/convert-images-webp.mjs && node scripts/convert-videos-webm.mjs",
     "download-doom": "node scripts/download-doom.js",
     "postinstall": "node scripts/download-doom.js"

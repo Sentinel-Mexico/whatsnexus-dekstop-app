@@ -104,8 +104,8 @@ pub fn build_guest_init_script(
     }}
   }}
 
-  // Live host-to-guest bridge invoked by Rust via webview.eval(...)
-  window.__WN_BRIDGE__ = {{
+  // Immutable host-to-guest bridge invoked by Rust via webview.eval(...)
+  const bridge = Object.freeze({{
     receive(channel, payload) {{
       if (channel === 'update-account-settings' && payload && typeof payload.dnd === 'boolean') isDnd = payload.dnd;
       else if (channel === 'update-notification-settings' || channel === 'notifications:updated') updatePreloadNotifications(payload);
@@ -114,7 +114,15 @@ pub fn build_guest_init_script(
       else if (channel === 'set-tab-active') isTabActive = !!payload;
       else if (channel === 'set-webrtc-shield') webrtcShield = !!payload;
     }}
-  }};
+  }});
+  try {{
+    Object.defineProperty(window, '__WN_BRIDGE__', {{
+      value: bridge,
+      writable: false,
+      configurable: false,
+      enumerable: false
+    }});
+  }} catch (_) {{}}
 
   // Selective notification chime mute (preserves user-initiated voice notes/videos)
   try {{

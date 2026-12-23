@@ -562,19 +562,42 @@ pub fn set_spellchecker_languages(
 pub fn get_system_info(app: AppHandle, webview: Webview) -> Result<Value, String> {
     require_ui_caller(&webview)?;
     let version = app.package_info().version.to_string();
+
+    #[cfg(target_os = "linux")]
+    let os_release = fs::read_to_string("/etc/os-release")
+        .ok()
+        .and_then(|raw| {
+            raw.lines().find_map(|line| {
+                line.strip_prefix("PRETTY_NAME=")
+                    .map(|val| val.trim().trim_matches('"').to_string())
+            })
+        })
+        .unwrap_or_default();
+    #[cfg(not(target_os = "linux"))]
+    let os_release = String::new();
+
+    let webview_engine = match std::env::consts::OS {
+        "linux" => "WebKitGTK 4.1",
+        "windows" => "WebView2",
+        "macos" => "WKWebView",
+        _ => "Native WebView",
+    };
+
     Ok(json!({
         "version": version,
         "appVersion": version,
         "os": std::env::consts::OS,
         "osType": std::env::consts::OS,
-        "osRelease": "",
+        "osRelease": os_release,
         "platform": std::env::consts::OS,
         "arch": std::env::consts::ARCH,
+        "osArch": std::env::consts::ARCH,
         "runtime": "Tauri v2 (Rust)",
         "electron": "Tauri v2",
-        "chromium": "Native WebView",
+        "chrome": webview_engine,
+        "chromium": webview_engine,
         "node": format!("Rust ({})", env!("CARGO_PKG_VERSION")),
-        "v8": "WebKit / WebView2",
+        "v8": webview_engine,
     }))
 }
 

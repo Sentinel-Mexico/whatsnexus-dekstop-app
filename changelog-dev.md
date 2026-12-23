@@ -2,6 +2,20 @@
 
 This changelog records all granular updates, bug fixes, refactorings, and feature iterations developed on the `dev` branch. Each version bump in `package.json` is documented here as it happens.
 
+## [3.1.1] - 2026-12-23
+
+### Visual Unification & Fixes (PATCH)
+- **Eliminated Native 3D Button Borders (`styles/components/buttons.css`, `styles/components/renderer.css`, `src/renderer/index.html`):** Added `appearance: none`, flat `border: 1px solid transparent`, pill geometry (`--shape-full`), and dynamic palette token bindings to `.btn`, `.btn-primary`, and `.btn-secondary` (plus global `button` reset) and removed inline overrides from the 4 About buttons (`#btn-about-repo`, `#btn-about-issues`, `#btn-about-sentinel`, `#btn-about-zapzap`).
+- **Unified Design System & Multi-Theme Token Synchronization (`renderer.css`, `renderer.js`):**
+  - Updated `applyThemeTokens()` to set `data-theme` and call `syncDesignSystemAliases()` mapping `--bg-*`, `--text-*`, `--border-color`, `--accent-*` onto all Sentinel aliases (`--surface-*`, `--ink-*`, `--accent-primary`, `--accent-primary-hover`, `--border-default`, `--status-success`, `--status-danger`, `--status-warning`).
+  - Standardized all button classes (`.btn-primary`, `.btn-secondary`, `.btn-primary-action`, `.btn-secondary-action`, `.btn-danger-action`, `.btn-perm-action`, `.btn-reset-custom`, `.badge-license-btn`, `.btn-donate`, `.wake-btn`, `.offline-rescan-btn`, `.retry-btn`), inputs, and focus rings across every tab and modal to consistent M3 Expressive pills and theme-reactive `color-mix()` glows.
+  - Replaced hardcoded green/teal literals (`#25D366`, `#128C7E`, `#2e7d32`, `#00a884`, `rgba(37, 211, 102, ...)`, `rgba(0, 168, 132, ...)`, `#e4e6eb`) and unified `.segmented-btn.active` styling across all 16 palettes, Light/Dark modes, and Custom Theme Studio.
+- **About Specs Fix (`commands.rs`, `renderer.js`):** Populated `chrome`/`chromium` with the actual native engine (`WebKitGTK 4.1` / `WebView2` / `WKWebView`) instead of `N/A`, and read Linux `PRETTY_NAME` from `/etc/os-release`.
+
+### Recent Commits
+- release(v3.1.0): automatic in-app updater, frameless splash, and UX fluidity upgrades (60c4b47)
+- v.3.1.0 feat: add automatic in-app updater, transparent frameless splash, keyboard shortcuts, sidebar badges, and smooth UX animations (95f7838)
+
 ## [3.1.0] - 2026-12-23
 
 ### Added & Improved (MINOR — Auto-Updater, Frameless Splash & UX Fluidity)

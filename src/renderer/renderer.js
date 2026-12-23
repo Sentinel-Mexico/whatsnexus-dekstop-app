@@ -2,7 +2,7 @@
 const IS_TAURI = !!(window.whatsnexusAPI && window.whatsnexusAPI.isTauri);
 if (typeof window.electronAPI === 'undefined') {
   window.electronAPI = {
-    appInfo: { version: '3.1.0', appVersion: '3.1.0', platform: 'linux', arch: 'x64', electronVersion: 'Tauri v2', chromeVersion: 'Native WebView' },
+    appInfo: { version: '3.1.1', appVersion: '3.1.1', platform: 'linux', arch: 'x64', electronVersion: 'Tauri v2', chromeVersion: 'Native WebView' },
     webviewPreloadPath: '',
     updateTrayBadge: () => {},
     updateTraySettings: () => {},
@@ -1283,10 +1283,53 @@ function applyThemeTokens(palette, isDark) {
   const root = document.documentElement;
   const body = document.body;
 
+  root.setAttribute('data-theme', mode);
+
   const setCssVar = (prop, val) => {
     if (!val) return;
     root.style.setProperty(prop, val);
     if (body) body.style.setProperty(prop, val);
+  };
+
+  // Keep Sentinel design-system token aliases synchronized with the active palette
+  const syncDesignSystemAliases = (tokens) => {
+    if (!tokens) return;
+    if (tokens['--bg-primary']) setCssVar('--surface-background', tokens['--bg-primary']);
+    if (tokens['--bg-sidebar']) {
+      setCssVar('--bg-surface', tokens['--bg-sidebar']);
+      setCssVar('--surface-card', tokens['--bg-sidebar']);
+    }
+    if (tokens['--bg-hover']) setCssVar('--surface-elevated', tokens['--bg-hover']);
+    if (tokens['--bg-modal-overlay']) {
+      setCssVar('--surface-overlay', tokens['--bg-modal-overlay']);
+    } else if (tokens['--bg-modal']) {
+      const ov = hexToRgba(tokens['--bg-modal'], 0.85);
+      setCssVar('--bg-modal-overlay', ov);
+      setCssVar('--surface-overlay', ov);
+    }
+    if (tokens['--text-primary']) {
+      setCssVar('--text-color', tokens['--text-primary']);
+      setCssVar('--ink-primary', tokens['--text-primary']);
+    }
+    if (tokens['--text-secondary']) setCssVar('--ink-secondary', tokens['--text-secondary']);
+    setCssVar('--ink-inverse', tokens['--text-on-accent'] || '#ffffff');
+    if (tokens['--bg-active']) {
+      setCssVar('--accent-color', tokens['--bg-active']);
+      setCssVar('--whatsapp-green', tokens['--bg-active']);
+      setCssVar('--accent-primary', tokens['--bg-active']);
+      setCssVar('--status-success', tokens['--bg-active']);
+    }
+    const hoverAccent = tokens['--accent-hover'] || tokens['--whatsapp-green-hover'] || tokens['--bg-active'];
+    if (hoverAccent) {
+      setCssVar('--whatsapp-green-hover', hoverAccent);
+      setCssVar('--accent-primary-hover', hoverAccent);
+    }
+    if (tokens['--border-color']) {
+      setCssVar('--border-default', tokens['--border-color']);
+      setCssVar('--border-subtle', tokens['--border-color']);
+    }
+    if (tokens['--accent-crimson']) setCssVar('--status-danger', tokens['--accent-crimson']);
+    if (tokens['--accent-terracotta']) setCssVar('--status-warning', tokens['--accent-terracotta']);
   };
 
   if (palette === 'custom') {
@@ -1294,18 +1337,7 @@ function applyThemeTokens(palette, isDark) {
     Object.entries(userTokens).forEach(([prop, val]) => {
       if (val) setCssVar(prop, val);
     });
-    if (userTokens['--bg-sidebar']) setCssVar('--bg-surface', userTokens['--bg-sidebar']);
-    if (userTokens['--text-primary']) setCssVar('--text-color', userTokens['--text-primary']);
-    if (userTokens['--bg-active']) {
-      setCssVar('--accent-color', userTokens['--bg-active']);
-      setCssVar('--whatsapp-green', userTokens['--bg-active']);
-    }
-    if (userTokens['--accent-hover']) {
-      setCssVar('--whatsapp-green-hover', userTokens['--accent-hover']);
-    }
-    if (userTokens['--bg-modal']) {
-      setCssVar('--bg-modal-overlay', hexToRgba(userTokens['--bg-modal'], 0.85));
-    }
+    syncDesignSystemAliases(userTokens);
     return;
   }
 
@@ -1315,18 +1347,7 @@ function applyThemeTokens(palette, isDark) {
     Object.entries(tokens).forEach(([prop, val]) => {
       if (val) setCssVar(prop, val);
     });
-    if (tokens['--bg-sidebar']) setCssVar('--bg-surface', tokens['--bg-sidebar']);
-    if (tokens['--text-primary']) setCssVar('--text-color', tokens['--text-primary']);
-    if (tokens['--bg-active']) {
-      setCssVar('--accent-color', tokens['--bg-active']);
-      setCssVar('--whatsapp-green', tokens['--bg-active']);
-    }
-    if (tokens['--accent-hover']) {
-      setCssVar('--whatsapp-green-hover', tokens['--accent-hover']);
-    }
-    if (tokens['--bg-modal']) {
-      setCssVar('--bg-modal-overlay', hexToRgba(tokens['--bg-modal'], 0.85));
-    }
+    syncDesignSystemAliases(tokens);
   }
 }
 
@@ -3177,8 +3198,11 @@ async function loadAboutInfo() {
       }
     }
     if (osEl) {
-      const release = sysInfo.osRelease ? ` ${sysInfo.osRelease}` : '';
-      osEl.innerText = `${sysInfo.osType || sysInfo.platform || 'Linux'}${release}`;
+      if (sysInfo.osRelease && sysInfo.osRelease.trim()) {
+        osEl.innerText = sysInfo.osRelease.trim();
+      } else {
+        osEl.innerText = sysInfo.osType || sysInfo.platform || 'Linux';
+      }
     }
     if (archEl) {
       archEl.innerText = sysInfo.osArch || sysInfo.arch || 'x64';
@@ -3187,7 +3211,7 @@ async function loadAboutInfo() {
       electronEl.innerText = sysInfo.electron || 'N/A';
     }
     if (chromeEl) {
-      chromeEl.innerText = sysInfo.chrome || 'N/A';
+      chromeEl.innerText = sysInfo.chrome || sysInfo.chromium || 'Native WebView';
     }
     if (nodeEl) {
       nodeEl.innerText = sysInfo.node || 'N/A';

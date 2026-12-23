@@ -6,6 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ---
 
+## [3.0.2] - 2026-12-23
+
+### Fixed
+- **Unwanted Browser Tabs When Linking Accounts:** Prevented internal WhatsApp Web helper iframes (`flows.whatsapp.net/flows/cache_management/` and `webtp.whatsapp.net/pdf-viewer/?locale=es_LA`) from opening in the external system browser while keeping normal external link handling intact.
+- **Missing Account Profile Photos:** Restored profile picture detection in the left sidebar and Accounts settings by keeping watchers active across QR sign-in, supporting `blob:` and `https://` avatars via compact local WebP/PNG data URLs, and adding resilient Tauri IPC invocation and rail-based selectors.
+- **Linux / Pop!_OS Dock & Taskbar Icon:** Enabled GTK `app_id` matching (`com.sentinelstudio.whatsnexus`), added a custom `.desktop` entry with `StartupWMClass` and `postinst` icon/desktop cache refresh, bundled `64x64`, `256x256`, and scalable SVG icons, and embedded window/tray icons at compile time so the WhatsNexus logo appears properly instead of a generic gear icon.
+- **Linux Memory Usage Readout:** Improved Linux memory reporting to use Proportional Set Size (`Pss:`) from `/proc/{pid}/smaps_rollup` instead of raw RSS so shared WebKitGTK libraries are no longer double-counted across processes.
+
+### Changed
+- **Settings UI Spacing & Breathing Room:** Aligned card widths across all Settings tabs (removing the premature `68ch` cap on account cards and descriptions), expanded padding and row spacing, added subtle dividers and responsive button wrapping, and refined the Network proxy input background token.
+
 ## [3.0.1] - 2026-12-23
 
 ### Security

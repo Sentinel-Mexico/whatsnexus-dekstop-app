@@ -1,17 +1,29 @@
 {
   "active_cycle": {
-    "timestamp": "2026-12-23T05:20:43Z",
+    "timestamp": "2026-12-23T05:38:00Z",
     "branch": "dev",
-    "head_commit": "d1548f0",
-    "base_version": "3.0.0",
-    "new_version": "3.0.1",
+    "head_commit": "6e69878",
+    "base_version": "3.0.1",
+    "new_version": "3.0.2",
     "level": "patch",
     "prerelease": null,
     "milestone_graduated": false,
-    "reason": "Security hardening (IPC caller isolation, strict CSP, path traversal fix, 0700/0600 session permissions, SRI), CI verify gate, and automated changelog enforcement",
+    "reason": "Block internal WhatsApp helper iframe redirects, restore profile avatars, fix Linux dock icon, polish Settings UI spacing, and use PSS for Linux RAM reporting",
     "updated_manifests": [
       "package.json",
-      "version.txt"
+      "package-lock.json",
+      "src-tauri/Cargo.toml",
+      "src-tauri/Cargo.lock",
+      "src-tauri/tauri.conf.json",
+      "version.txt",
+      "public/version.txt",
+      "src/preload/tauri-bridge.js",
+      "src/renderer/renderer.js",
+      "README.md",
+      "README.es.md",
+      "README.fr.md",
+      "README.ru.md",
+      "README.zh.md"
     ]
   },
   "history": [
@@ -28,6 +40,33 @@
       "updated_manifests": [
         "package.json",
         "version.txt"
+      ]
+    },
+    {
+      "timestamp": "2026-12-23T05:38:00Z",
+      "branch": "dev",
+      "head_commit": "6e69878",
+      "base_version": "3.0.1",
+      "new_version": "3.0.2",
+      "level": "patch",
+      "prerelease": null,
+      "milestone_graduated": false,
+      "reason": "Block internal WhatsApp helper iframe redirects, restore profile avatars, fix Linux dock icon, polish Settings UI spacing, and use PSS for Linux RAM reporting",
+      "updated_manifests": [
+        "package.json",
+        "package-lock.json",
+        "src-tauri/Cargo.toml",
+        "src-tauri/Cargo.lock",
+        "src-tauri/tauri.conf.json",
+        "version.txt",
+        "public/version.txt",
+        "src/preload/tauri-bridge.js",
+        "src/renderer/renderer.js",
+        "README.md",
+        "README.es.md",
+        "README.fr.md",
+        "README.ru.md",
+        "README.zh.md"
       ]
     }
   ]

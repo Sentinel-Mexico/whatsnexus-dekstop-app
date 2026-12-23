@@ -7,7 +7,10 @@ use tauri_plugin_opener::OpenerExt;
 use url::Url;
 
 use crate::guest_script::build_guest_init_script;
-use crate::security::{build_proxy_url, is_internal_guest_url, is_safe_external_url, sanitize_id};
+use crate::security::{
+    build_proxy_url, is_internal_guest_url, is_safe_external_url, is_whatsapp_service_host,
+    sanitize_id,
+};
 use crate::state::{app_data_dir, secure_dir_permissions, AppState, MemoryStats, WebviewBounds};
 
 pub const UI_WEBVIEW_LABEL: &str = "ui";
@@ -80,7 +83,6 @@ pub fn ensure_account_webview(
     let data_dir = partition_dir(app, if partition.is_empty() { account_id } else { partition });
     let target_url = Url::parse(WHATSAPP_WEB_URL).map_err(|e| e.to_string())?;
 
-    let nav_app = app.clone();
     let new_win_app = app.clone();
     let title_app = app.clone();
     let title_account_id = account_id.to_string();
@@ -89,20 +91,10 @@ pub fn ensure_account_webview(
         .user_agent(GUEST_USER_AGENT)
         .data_directory(data_dir)
         .initialization_script(&script)
-        .on_navigation(move |url| {
-            let raw = url.as_str();
-            if is_internal_guest_url(raw) {
-                true
-            } else {
-                if is_safe_external_url(raw) {
-                    let _ = nav_app.opener().open_url(raw, None::<&str>);
-                }
-                false
-            }
-        })
+        .on_navigation(move |url| is_internal_guest_url(url.as_str()))
         .on_new_window(move |url, _features| {
             let raw = url.as_str();
-            if is_safe_external_url(raw) {
+            if is_safe_external_url(raw) && !is_whatsapp_service_host(raw) {
                 let _ = new_win_app.opener().open_url(raw, None::<&str>);
             }
             NewWindowResponse::Deny
@@ -343,7 +335,19 @@ pub fn collect_memory_stats(app: &AppHandle) -> MemoryStats {
     let page_size_kb = 4.0_f64;
     let self_pid = std::process::id();
 
-    let read_rss_mb = |pid: u32| -> f64 {
+    let read_mem_mb = |pid: u32| -> f64 {
+        let smaps_path = format!("/proc/{pid}/smaps_rollup");
+        if let Ok(content) = fs::read_to_string(smaps_path) {
+            for line in content.lines() {
+                if let Some(rest) = line.strip_prefix("Pss:") {
+                    if let Some(kb_str) = rest.split_whitespace().next() {
+                        if let Ok(kb) = kb_str.parse::<f64>() {
+                            return kb / 1024.0;
+                        }
+                    }
+                }
+            }
+        }
         let statm_path = format!("/proc/{pid}/statm");
         if let Ok(content) = fs::read_to_string(statm_path) {
             if let Some(resident_pages) = content.split_whitespace().nth(1) {
@@ -355,7 +359,7 @@ pub fn collect_memory_stats(app: &AppHandle) -> MemoryStats {
         0.0
     };
 
-    let app_rss = read_rss_mb(self_pid);
+    let app_rss = read_mem_mb(self_pid);
     let mut children_rss = 0.0_f64;
 
     if let Ok(entries) = fs::read_dir("/proc") {
@@ -389,7 +393,7 @@ pub fn collect_memory_stats(app: &AppHandle) -> MemoryStats {
         }
 
         for pid in descendants {
-            children_rss += read_rss_mb(pid);
+            children_rss += read_mem_mb(pid);
         }
     }
 

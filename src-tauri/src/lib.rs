@@ -11,7 +11,7 @@ use tauri::image::Image;
 use tauri::window::WindowBuilder;
 use tauri::{LogicalPosition, LogicalSize, Manager, WebviewBuilder, WebviewUrl, WebviewWindowBuilder, WindowEvent};
 
-use state::{load_json_file, permissions_file, resolve_asset_dir, system_settings_file, AppState};
+use state::{load_json_file, permissions_file, system_settings_file, AppState};
 use webviews::UI_WEBVIEW_LABEL;
 
 pub fn run() {
@@ -84,10 +84,7 @@ pub fn run() {
                 }
             }
 
-            let app_icon = resolve_asset_dir(&handle, "src/img")
-                .map(|d| d.join("icon.png"))
-                .filter(|p| p.exists())
-                .and_then(|p| Image::from_path(p).ok());
+            let app_icon = Image::from_bytes(include_bytes!("../icons/icon.png")).ok();
 
             // 1. Create branded 7.5s splash window
             let mut splash_builder = WebviewWindowBuilder::new(

@@ -9,9 +9,10 @@ use tauri_plugin_notification::NotificationExt;
 use tauri_plugin_opener::OpenerExt;
 
 use crate::security::{
-    is_safe_avatar_url, is_safe_external_url, is_valid_locale_code, require_guest_account_id,
-    require_ui_caller, require_ui_or_splash_caller, sanitize_id, truncate_chars,
-    MAX_NOTIFICATION_BODY_CHARS, MAX_NOTIFICATION_TITLE_CHARS, MAX_PROFILE_NAME_CHARS,
+    is_safe_avatar_url, is_safe_external_url, is_valid_locale_code, is_whatsapp_service_host,
+    require_guest_account_id, require_ui_caller, require_ui_or_splash_caller, sanitize_id,
+    truncate_chars, MAX_NOTIFICATION_BODY_CHARS, MAX_NOTIFICATION_TITLE_CHARS,
+    MAX_PROFILE_NAME_CHARS,
 };
 use crate::state::{
     accounts_file, default_downloads_dir, load_json_file, permissions_file, resolve_asset_dir,
@@ -834,7 +835,7 @@ pub fn guest_open_external(
     url: String,
 ) -> Result<(), String> {
     let _account_id = require_guest_account_id(&webview, &state)?;
-    if is_safe_external_url(&url) {
+    if is_safe_external_url(&url) && !is_whatsapp_service_host(&url) {
         let _ = app.opener().open_url(&url, None::<&str>);
     }
     Ok(())

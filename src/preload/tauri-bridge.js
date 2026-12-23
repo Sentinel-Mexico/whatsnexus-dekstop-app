@@ -31,8 +31,8 @@
   }
 
   const appInfo = {
-    version: '3.0.1',
-    appVersion: '3.0.1',
+    version: '3.0.2',
+    appVersion: '3.0.2',
     platform: navigator.platform || 'linux',
     arch: 'x64',
     runtime: 'Tauri v2 (Rust)',

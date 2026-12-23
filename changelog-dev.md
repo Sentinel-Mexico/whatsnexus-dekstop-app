@@ -2,6 +2,18 @@
 
 This changelog records all granular updates, bug fixes, refactorings, and feature iterations developed on the `dev` branch. Each version bump in `package.json` is documented here as it happens.
 
+## [3.0.2] - 2026-12-23
+
+### Fixes & UI Polish (PATCH)
+- **Internal WhatsApp Helper Navigation (`security.rs`, `webviews.rs`, `commands.rs`, `guest_script.rs`):** Added `is_whatsapp_internal_host` and `is_whatsapp_service_host` allowing HTTPS `*.whatsapp.net` helper iframes (such as `flows.whatsapp.net/flows/cache_management/` and `webtp.whatsapp.net/pdf-viewer/?locale=es_LA`) inside guest WebViews while removing `opener().open_url(...)` from `on_navigation` so WebKitGTK subframe policy callbacks never spawn external browser tabs. Guarded `on_new_window`, `guest_open_external`, `handleExternalLink`, and `window.open` against opening internal WhatsApp service hosts externally.
+- **Account Profile Avatars (`guest_script.rs`):** Added `window.__TAURI_INTERNALS__.invoke` fallback, expanded own-profile selectors plus left-rail structural fallback (excluding `#pane-side` / `#main`), captured avatars as `96x96` `data:image/webp;base64,...` (or PNG fallback) via `<canvas>` with `blob:` `fetch`+`FileReader` and `https://` CORS fallback, removed the unconditional 60-second observer cutoff before login completes, and re-triggered profile extraction when switching back to a tab (`set-tab-active`).
+- **Linux / Pop!_OS Dock & Taskbar Icon (`tauri.conf.json`, `linux/`, `lib.rs`, `tray.rs`):** Enabled `app.enableGTKAppId: true` so Wayland/GTK advertises `com.sentinelstudio.whatsnexus`, added custom `.desktop` Handlebars template with `StartupWMClass=com.sentinelstudio.whatsnexus` and `StartupNotify=true`, added `postinst.sh` to refresh `gtk-update-icon-cache` and `update-desktop-database`, bundled `64x64`, `256x256`, and scalable SVG icons under `/usr/share/icons/hicolor/`, and embedded `icons/icon.png` directly via `include_bytes!` for window and tray fallback icons.
+- **Settings UI Breathing Room & RAM Accuracy (`styles/components/renderer.css`, `webviews.rs`):** Overrode `typography.css` global `68ch` measure inside `.settings-panel p, .settings-panel li` so account cards match `.memory-status-card` width, increased card/row/header padding, added row dividers and `flex-wrap` button spacing across all 7 Settings tabs, replaced undefined `var(--bg-main)` in `.network-fields input` with `var(--bg-hover)`, and switched Linux `collect_memory_stats` to prefer `/proc/{pid}/smaps_rollup` `Pss:` (with `statm` RSS fallback) to avoid multi-counting shared WebKitGTK libraries.
+
+### Recent Commits
+- release(v3.0.1): security hardening and automated changelog verification (afffad2)
+- v.3.0.1 security: harden Tauri IPC, CSP, path containment, permissions, SRI, and automated changelog gates (6e69878)
+
 ## [3.0.1] - 2026-12-23
 
 ### Security & Hardening (PATCH — Audit Remediation)

@@ -2,6 +2,22 @@
 
 This changelog records all granular updates, bug fixes, refactorings, and feature iterations developed on the `dev` branch. Each version bump in `package.json` is documented here as it happens.
 
+## [3.0.1] - 2026-12-23
+
+### Security & Hardening (PATCH — Audit Remediation)
+- **Strict IPC Caller Isolation (`SEC-APP-1`, CWE-284/862):** Every host Tauri command in `src-tauri/src/commands.rs` now enforces `require_ui_caller(&webview)?` (or `require_ui_or_splash_caller` for startup version/splash calls), blocking `acc_*` guest WebViews from invoking privileged host APIs. Guest commands derive the authoritative `account_id` from the calling OS WebView label (`require_guest_account_id`) rather than trusting JS parameters.
+- **Strict CSP & DOM XSS Remediation (`SEC-APP-2`, CWE-79/693):** Replaced `"csp": null` in `src-tauri/tauri.conf.json` with a strict policy removing `'unsafe-inline'` from `script-src`, restricting `img-src` to WhatsApp CDN/`data:`/`blob:`, adding `object-src 'none'`, `base-uri 'self'`, and `form-action 'none'`. Removed `'unsafe-inline'` from `script-src` in `index.html` and `splash.html`, validated avatar URLs with `isSafeAvatarUrl()`, replaced inline `onerror` with a delegated capture listener, escaped `cleanNative` and updater translations inside `innerHTML`, and hid native webviews during `showUpdateModal()`.
+- **Path Traversal Prevention (`SEC-APP-3`, CWE-22):** `load_locale` strictly enforces `is_valid_locale_code` (`^[a-zA-Z0-9_-]{1,16}$`) plus canonical directory containment (`starts_with`); `partition_dir()` validates canonical containment; `set_download_path()` verifies target is an existing directory.
+- **Owner-Only Session Storage & Atomic Writes (`SEC-APP-4`, CWE-732/377):** Enforced `0700` permissions on `app_data_dir` and `partitions/acc_*`, `0600` + atomic `.tmp` rename writes on JSON configs on Unix, and removed the shared `/tmp/whatsnexus` fallback.
+- **Subresource Integrity (`SEC-APP-5`, CWE-829):** Added verified SHA-512 `integrity`, `crossorigin="anonymous"`, and `referrerpolicy="no-referrer"` to Font Awesome `6.5.1` CDN CSS and `referrerpolicy="no-referrer"` to Google Fonts.
+- **Guest Bridge & Navigation Hardening (`SEC-APP-6`, CWE-345/400):** Froze `window.__WN_BRIDGE__` with `Object.freeze` + non-writable/non-configurable `defineProperty`, restricted `is_internal_guest_url` strictly to `https://web.whatsapp.com`, and bounded guest notification/profile field lengths in Rust.
+- **CI Verify Gate & Automated Changelog/SemVer Guards (`SEC-APP-7`, CWE-1357):** Added `verify` job (`needs: verify`) to `.github/workflows/build.yml`, added `checkChangelogs()` and `checkSecurityHardening()` to `tests/verify-app.js`, initialized `.agent/semver-ledger.json` and `.agent/sec-perf-ledger.json`, and installed `.githooks/pre-push` (`npm run setup:hooks`).
+- **Included Prior CI Fix (`d1548f0`):** Added `"tauri": "tauri"` script to `package.json`, switched Ubuntu runner dep to `libayatana-appindicator3-dev` + `libxdo-dev`, and corrected Tauri `bundle.category` from `Network` to `SocialNetworking`.
+
+### Recent Commits
+- fix(ci): add tauri script, update Linux CI deps, and set valid SocialNetworking bundle category (d1548f0)
+- v.3.0.0 release: bump version to 3.0.0 and synchronize dev & production changelogs (c4a9576)
+
 ## [3.0.0] - 2026-12-23
 
 ### Active Iteration & Deliverables (MAJOR — Rust + Tauri v2)

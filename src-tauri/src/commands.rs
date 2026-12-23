@@ -114,8 +114,16 @@ pub fn get_init_info(app: AppHandle, webview: Webview) -> Result<Value, String> 
 }
 
 #[tauri::command]
-pub fn splash_finished(webview: Webview) -> Result<(), String> {
+pub fn splash_finished(app: AppHandle, webview: Webview) -> Result<(), String> {
     require_ui_or_splash_caller(&webview)?;
+    if let Some(splash) = app.get_webview_window("splash") {
+        let _ = splash.destroy();
+    }
+    if let Some(main_win) = app.get_window("main") {
+        let _ = main_win.show();
+        let _ = main_win.set_focus();
+        webviews::resize_layout(&app);
+    }
     Ok(())
 }
 
@@ -701,71 +709,25 @@ pub fn load_themes(
 }
 
 #[tauri::command]
-pub async fn check_for_updates(app: AppHandle, webview: Webview) -> Result<Value, String> {
+pub async fn check_for_updates(
+    app: AppHandle,
+    webview: Webview,
+    silent: Option<bool>,
+) -> Result<Value, String> {
     require_ui_caller(&webview)?;
-    let current = app.package_info().version.to_string();
-    let api_url = "https://api.github.com/repos/Sentinel-Mexico/whatsnexus-dekstop-app/releases/latest";
+    crate::updater::check_for_updates(app, silent.unwrap_or(false)).await
+}
 
-    let client = match reqwest::Client::builder()
-        .timeout(Duration::from_secs(10))
-        .user_agent("WhatsNexus-Desktop-Updater")
-        .build()
-    {
-        Ok(c) => c,
-        Err(e) => {
-            return Ok(json!({ "success": false, "error": e.to_string(), "currentVersion": current }));
-        }
-    };
+#[tauri::command]
+pub async fn download_update(app: AppHandle, webview: Webview) -> Result<Value, String> {
+    require_ui_caller(&webview)?;
+    crate::updater::download_update(app).await
+}
 
-    match client.get(api_url).send().await {
-        Ok(resp) if resp.status().is_success() => {
-            if let Ok(data) = resp.json::<Value>().await {
-                let tag = data
-                    .get("tag_name")
-                    .and_then(|v| v.as_str())
-                    .unwrap_or("")
-                    .trim_start_matches('v')
-                    .to_string();
-                let html_url = data
-                    .get("html_url")
-                    .and_then(|v| v.as_str())
-                    .unwrap_or("https://github.com/Sentinel-Mexico/whatsnexus-dekstop-app/releases")
-                    .to_string();
-
-                let available = !tag.is_empty() && tag != current;
-                let info = json!({
-                    "version": tag,
-                    "releaseUrl": html_url,
-                    "currentVersion": current,
-                });
-
-                if available {
-                    let _ = app.emit_to(UI_WEBVIEW_LABEL, "update-available", &info);
-                } else {
-                    let _ = app.emit_to(UI_WEBVIEW_LABEL, "update-not-available", &info);
-                }
-
-                return Ok(json!({
-                    "success": true,
-                    "updateAvailable": available,
-                    "version": tag,
-                    "releaseUrl": html_url,
-                    "currentVersion": current,
-                }));
-            }
-            Ok(json!({ "success": false, "error": "Invalid release response", "currentVersion": current }))
-        }
-        Ok(resp) => Ok(json!({
-            "success": false,
-            "error": format!("GitHub API HTTP {}", resp.status()),
-            "currentVersion": current
-        })),
-        Err(e) => Ok(json!({
-            "success": false,
-            "error": e.to_string(),
-            "currentVersion": current
-        })),
-    }
+#[tauri::command]
+pub async fn install_and_restart_update(app: AppHandle, webview: Webview) -> Result<Value, String> {
+    require_ui_caller(&webview)?;
+    crate::updater::install_and_restart_update(app).await
 }
 
 // --- Restricted Guest WebView IPC bridge commands (identity derived from OS WebView label) ---

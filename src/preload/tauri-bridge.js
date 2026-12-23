@@ -31,8 +31,8 @@
   }
 
   const appInfo = {
-    version: '3.0.2',
-    appVersion: '3.0.2',
+    version: '3.1.0',
+    appVersion: '3.1.0',
     platform: navigator.platform || 'linux',
     arch: 'x64',
     runtime: 'Tauri v2 (Rust)',
@@ -140,18 +140,19 @@
     onGuestUnreadCount: (cb) => listen('guest-unread-count', cb),
     onSelectAccount: (cb) => listen('select-account', cb),
 
-    // Updater (GitHub Releases API check)
+    // Updater (Native in-app download, verification, install & restart)
     updater: {
-      checkForUpdates: () => invoke('check_for_updates'),
-      downloadUpdate: () => invoke('open_external_url', { url: 'https://github.com/Sentinel-Mexico/whatsnexus-dekstop-app/releases/latest' }),
-      installUpdate: () => Promise.resolve(),
-      check: () => invoke('check_for_updates'),
-      startDownload: () => invoke('open_external_url', { url: 'https://github.com/Sentinel-Mexico/whatsnexus-dekstop-app/releases/latest' }),
-      installAndRestart: () => Promise.resolve(),
+      checkForUpdates: (silent = false) => invoke('check_for_updates', { silent: !!silent }),
+      downloadUpdate: () => invoke('download_update'),
+      installUpdate: () => invoke('install_and_restart_update'),
+      check: (silent = false) => invoke('check_for_updates', { silent: !!silent }),
+      startDownload: () => invoke('download_update'),
+      installAndRestart: () => invoke('install_and_restart_update'),
       onUpdateAvailable: (cb) => listen('update-available', cb),
       onUpdateNotAvailable: (cb) => listen('update-not-available', cb),
       onDownloadProgress: (cb) => listen('download-progress', cb),
       onUpdateDownloaded: (cb) => listen('update-downloaded', cb),
+      onUpdateInstalling: (cb) => listen('update-installing', cb),
       onError: (cb) => listen('update-error', cb)
     }
   };

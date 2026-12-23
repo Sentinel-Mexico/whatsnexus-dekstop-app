@@ -28,7 +28,7 @@ document.addEventListener('DOMContentLoaded', () => {
     { threshold: 17, text: 'Loading isolated session partitions & local caches...' },
     { threshold: 34, text: 'Verifying proxy tunnels & WebRTC privacy shield...' },
     { threshold: 51, text: 'Loading modular theme palettes & localization...' },
-    { threshold: 68, text: 'Initializing WhatsApp Web Chromium sandbox...' },
+    { threshold: 68, text: 'Initializing isolated native WebView sandbox...' },
     { threshold: 85, text: 'Launching WhatsNexus Desktop...' }
   ];
 
@@ -57,12 +57,13 @@ document.addEventListener('DOMContentLoaded', () => {
     if (progress < 100) {
       requestAnimationFrame(updateProgress);
     } else {
-      // Completed, give a 150ms grace period for visual feedback then signal main process
+      const card = document.querySelector('.splash-card');
+      if (card) card.classList.add('is-exiting');
       setTimeout(() => {
         if (window.splashAPI && window.splashAPI.finishSplash) {
           window.splashAPI.finishSplash();
         }
-      }, 150);
+      }, 220);
     }
   }
 

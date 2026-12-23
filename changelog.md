@@ -6,6 +6,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ---
 
+## [3.1.0] - 2026-12-23
+
+### Added
+- **In-App Automatic Updater:** Clicking update in **About** now downloads the matching installer directly from GitHub Releases inside WhatsNexus with real-time progress (MB and percentage), verifies package integrity, installs natively (`.deb`, `.AppImage`, `.rpm`, Windows `.exe`/`.msi`, macOS `.dmg`), and restarts automatically **without losing accounts, settings, or WhatsApp Web caches**.
+- **Silent Update Check & Notification Dot:** Automatically checks for updates in the background after startup and lights up a subtle dot on the Settings icon (clicking jumps straight to **About**).
+- **Desktop Keyboard Shortcuts:** `Ctrl/Alt+1..9` to jump to accounts, `Ctrl+Tab` / `Ctrl+Shift+Tab` to cycle accounts, `Ctrl+,` to toggle Settings, `Ctrl+Shift+H` to hibernate the active account, `Ctrl+R` / `F5` to reload the active chat, and smart `Escape` dismissal for dropdowns, modals, and overlays.
+- **Live Sidebar Account Badges & Toasts:** Unread message counter pills, Do Not Disturb and Hibernated badges, wake-pulse loading indicator, and sleek non-blocking toast confirmations across Settings and account actions.
+
+### Fixed
+- **Linux Splash Loader White Frame:** Enabled true transparency (`transparent(true)`, zero-alpha background, no shadow, hidden from taskbar) on Linux/Pop!_OS so only the rounded WhatsNexus splash card is visible, and matched the main window background (`#151c17`) to eliminate white startup flashes.
+- **Delete Account Modal Layering:** Ensured native WebViews hide cleanly while the account deletion confirmation dialog is open and restore afterward.
+
+### Changed
+- **60fps GPU Micro-Interactions & Reduced Motion:** Upgraded Settings views, panels, dropdowns, modals, and splash transitions to smooth compositor-only `transform` + `opacity` animations, added session memory for the last opened Settings tab, updated splash metadata, and added global `prefers-reduced-motion` support.
+
 ## [3.0.2] - 2026-12-23
 
 ### Fixed

@@ -211,6 +211,29 @@ pub struct MemoryStats {
     pub active_webviews_count: usize,
 }
 
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum PackageKind {
+    LinuxDeb,
+    LinuxAppImage,
+    LinuxRpm,
+    WindowsExe,
+    WindowsMsi,
+    MacDmg,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PendingUpdate {
+    pub version: String,
+    pub asset_name: String,
+    pub download_url: String,
+    pub expected_size: u64,
+    pub release_url: String,
+    pub package_kind: PackageKind,
+    pub downloaded_path: Option<PathBuf>,
+}
+
 pub struct AppState {
     pub is_quitting: AtomicBool,
     pub unread_count: AtomicU32,
@@ -225,6 +248,7 @@ pub struct AppState {
     pub webviews_visible: AtomicBool,
     pub locale_cache: Mutex<HashMap<String, Value>>,
     pub themes_cache: Mutex<Option<Vec<Value>>>,
+    pub pending_update: Mutex<Option<PendingUpdate>>,
 }
 
 impl Default for AppState {
@@ -243,6 +267,7 @@ impl Default for AppState {
             webviews_visible: AtomicBool::new(false),
             locale_cache: Mutex::new(HashMap::new()),
             themes_cache: Mutex::new(None),
+            pending_update: Mutex::new(None),
         }
     }
 }

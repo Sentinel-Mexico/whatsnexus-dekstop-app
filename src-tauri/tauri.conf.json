@@ -18,7 +18,7 @@
   "bundle": {
     "active": true,
     "targets": "all",
-    "category": "Network",
+    "category": "SocialNetworking",
     "shortDescription": "Multi-account WhatsApp Web desktop client",
     "longDescription": "Lightweight multi-account WhatsApp Web desktop client built with Rust and Tauri v2, featuring strict per-account session isolation, aggressive tab hibernation, 16 modular themes, and 55 languages.",
     "icon": [

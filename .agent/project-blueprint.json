@@ -3,7 +3,7 @@
   "governed_by": "project-architect-governor",
   "updated_at": "2026-12-23T03:33:41Z",
   "project_name": "whatsnexus-dekstop-app",
-  "project_summary": "Multi-account WhatsApp Web desktop application built on Electron with strict session isolation, tab hibernation, 16 modular themes, and 55 languages.",
+  "project_summary": "Lightweight multi-account WhatsApp Web desktop application built with Rust and Tauri v2, featuring strict session isolation, aggressive tab hibernation, 16 modular themes, and 55 languages.",
   "lifecycle_mode": "adaptation",
   "project_type": "desktop_app",
   "target_devices": [
@@ -42,9 +42,9 @@
     ]
   },
   "tech_stack": {
-    "primary_language": "javascript",
-    "framework": "electron",
-    "manifest": "package.json"
+    "primary_language": "rust",
+    "framework": "tauri-v2",
+    "manifest": "Cargo.toml"
   },
   "enabled_capabilities": {
     "i18n": true,

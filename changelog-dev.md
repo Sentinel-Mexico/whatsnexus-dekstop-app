@@ -4,7 +4,10 @@ This changelog records all granular updates, bug fixes, refactorings, and featur
 
 ## [2.5.0] - 2026-11-12
 
-### Active Iteration & Deliverables
+### Active Iteration & Deliverables (dev — pending main promotion)
+- **Rust + Tauri v2 Migration (`feat/tauri-v2`):** Replaced Electron runtime with Rust + Tauri v2 (`src-tauri/`) using isolated native child WebViews (`data_directory` per account). Previous Electron codebase preserved on `legacy/electron`.
+- **Aggressive RAM Optimization:** Added lazy startup (active account only), configurable auto-hibernation (`5/10/20/30 min` or disabled, defaulting to `10 min`), manual **Hibernar** button per account calling `webview.close()`, live RSS memory monitor, and lazy Freedoom `<iframe>` teardown.
+- **Sentinel Standard Adaptation:** Installed `.agents/rules.md`, `.agents/sentinel-standard.md`, and 17 Cluster skills; reorganized repository to canonical `desktop_app` layout (`locale/`, `styles/`, `src/img/`, `src/icons/`, `build/`, `public/`); converted logo rasters to WebP; updated splash to 7.5s; added 5-language READMEs and `tests/verify-app.js`.
 - **Summary:** Match proxy selector styling and add HTTP, HTTPS, and SOCKS4 methods
 ### Recent Commits
 - fix: avoid Linux runner APT downgrades during cross build (b585e4e)

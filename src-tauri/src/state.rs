@@ -229,6 +229,7 @@ pub struct PendingUpdate {
     pub asset_name: String,
     pub download_url: String,
     pub expected_size: u64,
+    pub expected_sha256: Option<String>,
     pub release_url: String,
     pub package_kind: PackageKind,
     pub downloaded_path: Option<PathBuf>,

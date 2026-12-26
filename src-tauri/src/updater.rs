@@ -1,11 +1,12 @@
 use reqwest::redirect::Policy;
 use serde_json::{json, Value};
-use std::fs::{self, File};
-use std::io::{Read, Write};
+use sha2::{Digest, Sha256};
+use std::fs::{self, File, OpenOptions};
+use std::io::{self, Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::atomic::Ordering;
-use std::time::{Duration, Instant};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use tauri::{AppHandle, Emitter, Manager};
 
 use crate::security::{is_safe_github_release_url, sanitize_id};
@@ -73,14 +74,76 @@ fn arch_matches(name_lower: &str, arch: &str) -> bool {
     }
 }
 
+/// Extracts a lowercase 64-character SHA-256 hex digest from `"sha256:<hex>"` or bare `<hex>`.
+pub fn extract_sha256_digest(raw: &str) -> Option<String> {
+    let trimmed = raw.trim();
+    let hex_part = trimmed
+        .strip_prefix("sha256:")
+        .or_else(|| trimmed.strip_prefix("SHA256:"))
+        .unwrap_or(trimmed)
+        .trim();
+    if hex_part.len() == 64 && hex_part.bytes().all(|b| b.is_ascii_hexdigit()) {
+        Some(hex_part.to_ascii_lowercase())
+    } else {
+        None
+    }
+}
+
+/// Parses a standard `SHA256SUMS` file (`<hex>  <name>` or `<hex> *<name>`) for a target asset.
+pub fn parse_sha256_for_asset(sums_content: &str, asset_name: &str) -> Option<String> {
+    let target = asset_name.trim();
+    for line in sums_content.lines() {
+        let trimmed = line.trim();
+        if trimmed.is_empty() || trimmed.starts_with('#') {
+            continue;
+        }
+        let mut parts = trimmed.splitn(2, char::is_whitespace);
+        let hash_raw = parts.next()?;
+        let rest = parts.next()?.trim().trim_start_matches('*');
+        let basename = Path::new(rest)
+            .file_name()
+            .and_then(|n| n.to_str())
+            .unwrap_or(rest);
+        if rest == target || basename == target {
+            return extract_sha256_digest(hash_raw);
+        }
+    }
+    None
+}
+
+/// Streams a file and verifies its SHA-256 digest matches `expected_hex`.
+pub fn verify_file_sha256(path: &Path, expected_hex: &str) -> Result<(), String> {
+    let expected = extract_sha256_digest(expected_hex)
+        .ok_or_else(|| "Invalid expected SHA-256 digest format".to_string())?;
+    let mut file = File::open(path).map_err(|e| format!("Failed to open update for hashing: {e}"))?;
+    let mut hasher = Sha256::new();
+    let mut buf = [0u8; 64 * 1024];
+    loop {
+        let n = file
+            .read(&mut buf)
+            .map_err(|e| format!("Failed to read update for hashing: {e}"))?;
+        if n == 0 {
+            break;
+        }
+        hasher.update(&buf[..n]);
+    }
+    let digest = hasher.finalize();
+    let actual: String = digest.iter().map(|b| format!("{b:02x}")).collect();
+    if actual == expected {
+        Ok(())
+    } else {
+        Err("Downloaded update SHA-256 checksum mismatch".to_string())
+    }
+}
+
 /// Selects the best matching native release asset for the current OS and CPU architecture.
 pub fn select_release_asset(
     assets: &[Value],
     os: &str,
     arch: &str,
     preferred_linux: Option<PackageKind>,
-) -> Option<(String, String, u64, PackageKind)> {
-    let candidates: Vec<(String, String, u64, String)> = assets
+) -> Option<(String, String, u64, PackageKind, Option<String>)> {
+    let candidates: Vec<(String, String, u64, String, Option<String>)> = assets
         .iter()
         .filter_map(|asset| {
             let name = asset.get("name")?.as_str()?.to_string();
@@ -89,14 +152,18 @@ pub fn select_release_asset(
                 return None;
             }
             let size = asset.get("size").and_then(|v| v.as_u64()).unwrap_or(0);
+            let digest = asset
+                .get("digest")
+                .and_then(|v| v.as_str())
+                .and_then(extract_sha256_digest);
             let lower = name.to_ascii_lowercase();
-            Some((name, url, size, lower))
+            Some((name, url, size, lower, digest))
         })
         .collect();
 
-    let pick_by = |ext: &str, require_arch: bool, prefer_setup: bool| -> Option<(String, String, u64)> {
-        let mut best: Option<(String, String, u64)> = None;
-        for (name, url, size, lower) in &candidates {
+    let pick_by = |ext: &str, require_arch: bool, prefer_setup: bool| -> Option<(String, String, u64, Option<String>)> {
+        let mut best: Option<(String, String, u64, Option<String>)> = None;
+        for (name, url, size, lower, digest) in &candidates {
             if !lower.ends_with(ext) {
                 continue;
             }
@@ -104,10 +171,10 @@ pub fn select_release_asset(
                 continue;
             }
             if prefer_setup && lower.contains("setup") {
-                return Some((name.clone(), url.clone(), *size));
+                return Some((name.clone(), url.clone(), *size, digest.clone()));
             }
             if best.is_none() {
-                best = Some((name.clone(), url.clone(), *size));
+                best = Some((name.clone(), url.clone(), *size, digest.clone()));
             }
         }
         best
@@ -134,38 +201,38 @@ pub fn select_release_asset(
                 ],
             };
             for (ext, kind) in &order {
-                if let Some((n, u, s)) = pick_by(ext, true, false) {
-                    return Some((n, u, s, kind.clone()));
+                if let Some((n, u, s, d)) = pick_by(ext, true, false) {
+                    return Some((n, u, s, kind.clone(), d));
                 }
             }
             for (ext, kind) in &order {
-                if let Some((n, u, s)) = pick_by(ext, false, false) {
-                    return Some((n, u, s, kind.clone()));
+                if let Some((n, u, s, d)) = pick_by(ext, false, false) {
+                    return Some((n, u, s, kind.clone(), d));
                 }
             }
             None
         }
         "windows" => {
-            if let Some((n, u, s)) = pick_by(".exe", true, true) {
-                return Some((n, u, s, PackageKind::WindowsExe));
+            if let Some((n, u, s, d)) = pick_by(".exe", true, true) {
+                return Some((n, u, s, PackageKind::WindowsExe, d));
             }
-            if let Some((n, u, s)) = pick_by(".exe", false, true) {
-                return Some((n, u, s, PackageKind::WindowsExe));
+            if let Some((n, u, s, d)) = pick_by(".exe", false, true) {
+                return Some((n, u, s, PackageKind::WindowsExe, d));
             }
-            if let Some((n, u, s)) = pick_by(".msi", true, false) {
-                return Some((n, u, s, PackageKind::WindowsMsi));
+            if let Some((n, u, s, d)) = pick_by(".msi", true, false) {
+                return Some((n, u, s, PackageKind::WindowsMsi, d));
             }
-            if let Some((n, u, s)) = pick_by(".msi", false, false) {
-                return Some((n, u, s, PackageKind::WindowsMsi));
+            if let Some((n, u, s, d)) = pick_by(".msi", false, false) {
+                return Some((n, u, s, PackageKind::WindowsMsi, d));
             }
             None
         }
         "macos" => {
-            if let Some((n, u, s)) = pick_by(".dmg", true, false) {
-                return Some((n, u, s, PackageKind::MacDmg));
+            if let Some((n, u, s, d)) = pick_by(".dmg", true, false) {
+                return Some((n, u, s, PackageKind::MacDmg, d));
             }
-            if let Some((n, u, s)) = pick_by(".dmg", false, false) {
-                return Some((n, u, s, PackageKind::MacDmg));
+            if let Some((n, u, s, d)) = pick_by(".dmg", false, false) {
+                return Some((n, u, s, PackageKind::MacDmg, d));
             }
             None
         }
@@ -280,7 +347,28 @@ pub async fn check_for_updates(app: AppHandle, silent: bool) -> Result<Value, St
         None
     };
 
-    let (asset_name, asset_size, can_auto_install) = if let Some((name, url, size, kind)) = selected {
+    let (asset_name, asset_size, can_auto_install) = if let Some((name, url, size, kind, mut expected_sha256)) = selected {
+        if expected_sha256.is_none() {
+            let sums_url = assets.iter().find_map(|a| {
+                let n = a.get("name")?.as_str()?.to_ascii_lowercase();
+                if n == "sha256sums" || n == "sha256sums.txt" {
+                    let u = a.get("browser_download_url")?.as_str()?;
+                    if is_safe_github_release_url(u) {
+                        return Some(u.to_string());
+                    }
+                }
+                None
+            });
+            if let Some(sums_url) = sums_url {
+                if let Ok(sums_resp) = client.get(&sums_url).send().await {
+                    if sums_resp.status().is_success() {
+                        if let Ok(body) = sums_resp.text().await {
+                            expected_sha256 = parse_sha256_for_asset(&body, &name);
+                        }
+                    }
+                }
+            }
+        }
         if let Some(state) = app.try_state::<AppState>() {
             if let Ok(mut pending) = state.pending_update.lock() {
                 *pending = Some(PendingUpdate {
@@ -288,6 +376,7 @@ pub async fn check_for_updates(app: AppHandle, silent: bool) -> Result<Value, St
                     asset_name: name.clone(),
                     download_url: url,
                     expected_size: size,
+                    expected_sha256,
                     release_url: release_url.clone(),
                     package_kind: kind,
                     downloaded_path: None,
@@ -488,6 +577,14 @@ pub async fn download_update(app: AppHandle) -> Result<Value, String> {
         return Err(e);
     }
 
+    if let Some(ref expected_sha256) = pending.expected_sha256 {
+        if let Err(e) = verify_file_sha256(&part_path, expected_sha256) {
+            let _ = fs::remove_file(&part_path);
+            let _ = app.emit_to(UI_WEBVIEW_LABEL, "update-error", json!({ "message": e }));
+            return Err(e);
+        }
+    }
+
     if final_path.exists() {
         let _ = fs::remove_file(&final_path);
     }
@@ -554,12 +651,41 @@ fn resolve_relaunch_exe() -> PathBuf {
 }
 
 #[cfg(target_os = "linux")]
+fn create_unique_staging_file(dir: &Path) -> Result<(PathBuf, File), String> {
+    let pid = std::process::id();
+    for attempt in 0..5u32 {
+        let nanos = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .map(|d| d.as_nanos())
+            .unwrap_or(0);
+        let candidate = dir.join(format!(".whatsnexus-update-{pid}-{nanos}-{attempt}.tmp"));
+        match OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(&candidate)
+        {
+            Ok(file) => {
+                let _ = fs::set_permissions(&candidate, fs::Permissions::from_mode(0o755));
+                return Ok((candidate, file));
+            }
+            Err(e) if e.kind() == io::ErrorKind::AlreadyExists => continue,
+            Err(e) => return Err(format!("Failed to create staging file: {e}")),
+        }
+    }
+    Err("Failed to allocate unique staging file for update".to_string())
+}
+
+#[cfg(target_os = "linux")]
 fn spawn_delayed_relaunch(exe: &Path) {
+    let validated = match fs::canonicalize(exe) {
+        Ok(p) if p.is_file() => p,
+        _ => return,
+    };
     let _ = Command::new("/bin/sh")
         .arg("-c")
         .arg("sleep 1; exec \"$1\"")
         .arg("--")
-        .arg(exe)
+        .arg(validated)
         .spawn();
 }
 
@@ -596,22 +722,37 @@ pub async fn install_and_restart_update(app: AppHandle) -> Result<Value, String>
         match pending.package_kind {
             PackageKind::LinuxAppImage => {
                 if let Some(appimage_env) = std::env::var_os("APPIMAGE") {
-                    let target = PathBuf::from(appimage_env);
-                    let staged = target.with_extension("update.tmp");
-                    if fs::copy(&canon_file, &staged).is_ok() {
-                        let _ = fs::set_permissions(&staged, fs::Permissions::from_mode(0o755));
-                        let _ = fs::rename(&staged, &target).or_else(|_| {
-                            let _ = fs::remove_file(&staged);
-                            fs::copy(&canon_file, &target).map(|_| ())
-                        });
-                        let _ = fs::set_permissions(&target, fs::Permissions::from_mode(0o755));
-                        let _ = fs::remove_file(&canon_file);
-                        spawn_delayed_relaunch(&target);
-                        if let Some(state) = app.try_state::<AppState>() {
-                            state.is_quitting.store(true, Ordering::SeqCst);
+                    if let Ok(target) = fs::canonicalize(PathBuf::from(appimage_env)) {
+                        if target.is_file() {
+                            if let Some(parent) = target.parent() {
+                                if let Ok((staged, mut dst)) = create_unique_staging_file(parent) {
+                                    let copy_ok = File::open(&canon_file)
+                                        .and_then(|mut src| io::copy(&mut src, &mut dst))
+                                        .and_then(|_| dst.flush());
+                                    drop(dst);
+                                    if copy_ok.is_ok() {
+                                        let rename_ok = fs::rename(&staged, &target);
+                                        if rename_ok.is_err() {
+                                            let _ = fs::remove_file(&staged);
+                                        } else {
+                                            let _ = fs::set_permissions(
+                                                &target,
+                                                fs::Permissions::from_mode(0o755),
+                                            );
+                                            let _ = fs::remove_file(&canon_file);
+                                            spawn_delayed_relaunch(&target);
+                                            if let Some(state) = app.try_state::<AppState>() {
+                                                state.is_quitting.store(true, Ordering::SeqCst);
+                                            }
+                                            app.exit(0);
+                                            return Ok(json!({ "success": true, "restarting": true }));
+                                        }
+                                    } else {
+                                        let _ = fs::remove_file(&staged);
+                                    }
+                                }
+                            }
                         }
-                        app.exit(0);
-                        return Ok(json!({ "success": true, "restarting": true }));
                     }
                 }
                 let _ = fs::set_permissions(&canon_file, fs::Permissions::from_mode(0o755));
@@ -790,5 +931,41 @@ mod tests {
         let mac = select_release_asset(&assets, "macos", "aarch64", None).unwrap();
         assert_eq!(mac.3, PackageKind::MacDmg);
         assert!(mac.0.ends_with(".dmg"));
+        assert!(mac.4.is_none());
+    }
+
+    #[test]
+    fn validates_and_parses_sha256_digests() {
+        let valid_hex = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855";
+        assert_eq!(
+            extract_sha256_digest(&format!("sha256:{}", valid_hex.to_ascii_uppercase())),
+            Some(valid_hex.to_string())
+        );
+        assert_eq!(extract_sha256_digest(valid_hex), Some(valid_hex.to_string()));
+        assert_eq!(extract_sha256_digest("sha256:abcd"), None);
+        assert_eq!(extract_sha256_digest("not-a-hash"), None);
+
+        let sums = format!(
+            "# comment\n{valid_hex}  WhatsNexus_1.3.0_amd64.deb\n{valid_hex} *dist/WhatsNexus_1.3.0_amd64.AppImage\n"
+        );
+        assert_eq!(
+            parse_sha256_for_asset(&sums, "WhatsNexus_1.3.0_amd64.deb"),
+            Some(valid_hex.to_string())
+        );
+        assert_eq!(
+            parse_sha256_for_asset(&sums, "WhatsNexus_1.3.0_amd64.AppImage"),
+            Some(valid_hex.to_string())
+        );
+        assert_eq!(parse_sha256_for_asset(&sums, "missing.deb"), None);
+    }
+
+    #[test]
+    fn verifies_file_sha256_streaming() {
+        let tmp = std::env::temp_dir().join(format!("wn_sha_test_{}.bin", std::process::id()));
+        fs::write(&tmp, b"").unwrap();
+        let empty_sha = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855";
+        assert!(verify_file_sha256(&tmp, empty_sha).is_ok());
+        assert!(verify_file_sha256(&tmp, "0000000000000000000000000000000000000000000000000000000000000000").is_err());
+        let _ = fs::remove_file(&tmp);
     }
 }

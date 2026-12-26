@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "repository": "whatsnexus-dekstop-app",
-  "last_scan_at": "2026-12-23T05:15:27Z",
+  "last_scan_at": "2026-12-26T02:23:54Z",
   "last_scan_mode": "full",
   "audit_gate": "PASSED",
   "trust_boundaries": {
@@ -40,6 +40,12 @@
         ]
       },
       {
+        "file": "src-tauri/src/updater.rs",
+        "surfaces": [
+          "FILE_OR_STORAGE_INGEST"
+        ]
+      },
+      {
         "file": "src/assets/doom/index.html",
         "surfaces": [
           "AI_LLM_BOUNDARY"
@@ -67,7 +73,7 @@
         ]
       }
     ],
-    "total_entry_surface_files": 9
+    "total_entry_surface_files": 10
   },
   "coverage_units": {
     "dist-web/index.html": {
@@ -101,11 +107,11 @@
       "audited_at": "2026-12-23T05:15:26Z"
     },
     "dist-web/src/preload/tauri-bridge.js": {
-      "node_sig": "70628e036699586a",
+      "node_sig": "b22de0b7e799b901",
       "status": "audited",
       "entry_surfaces": [],
       "finding_ids": [],
-      "audited_at": "2026-12-23T05:15:26Z"
+      "audited_at": "2026-12-26T02:23:54Z"
     },
     "dist-web/src/renderer/dino-game.js": {
       "node_sig": "85436881b6ea8285",
@@ -115,62 +121,35 @@
       "audited_at": "2026-12-23T05:15:26Z"
     },
     "dist-web/src/renderer/index.html": {
-      "node_sig": "3cf079bcd2ac338a",
+      "node_sig": "2a5f01b39d9c89fd",
       "status": "audited",
       "entry_surfaces": [],
       "finding_ids": [],
-      "audited_at": "2026-12-23T05:15:26Z"
+      "audited_at": "2026-12-26T01:48:55Z"
     },
     "dist-web/src/renderer/renderer.js": {
-      "node_sig": "da4252c1d020d6e4",
+      "node_sig": "2e4578e4199d9c41",
       "status": "audited",
       "entry_surfaces": [
         "AI_LLM_BOUNDARY",
         "FILE_OR_STORAGE_INGEST"
       ],
-      "finding_ids": [
-        "SEC-2",
-        "SEC-2",
-        "SEC-2",
-        "SEC-2",
-        "SEC-2",
-        "SEC-2",
-        "SEC-2",
-        "SEC-2",
-        "SEC-2",
-        "SEC-2",
-        "SEC-2",
-        "SEC-2",
-        "SEC-2",
-        "SEC-2",
-        "SEC-2",
-        "SEC-2",
-        "SEC-2",
-        "SEC-2",
-        "SEC-2",
-        "SEC-2",
-        "SEC-2",
-        "SEC-2",
-        "SEC-2",
-        "SEC-2",
-        "SEC-2",
-        "SEC-2"
-      ],
-      "audited_at": "2026-12-23T05:15:26Z"
+      "finding_ids": [],
+      "audited_at": "2026-12-26T02:23:54Z"
     },
     "dist-web/src/windows/splash/splash.html": {
-      "node_sig": "29ab8ccf30c91e43",
+      "node_sig": "c55c704459e2b78f",
       "status": "audited",
       "entry_surfaces": [],
       "finding_ids": [],
-      "audited_at": "2026-12-23T05:15:26Z"
+      "audited_at": "2026-12-26T01:48:55Z"
     },
     "dist-web/src/windows/splash/splash.js": {
-      "node_sig": "031c4cdd5d7b8765",
+      "node_sig": "e8ff13562449dce2",
       "status": "audited",
       "entry_surfaces": [],
       "finding_ids": [],
-      "audited_at": "2026-12-23T05:15:26Z"
+      "audited_at": "2026-12-26T01:48:55Z"
     },
     "dist-web/styles/adapters/fouc-guard.js": {
       "node_sig": "abf57dafb7bfc6e2",
@@ -256,27 +235,25 @@
       "audited_at": "2026-12-23T05:15:26Z"
     },
     "src-tauri/src/commands.rs": {
-      "node_sig": "53d7d3bd85efb946",
+      "node_sig": "5c930dd4f4139928",
       "status": "audited",
       "entry_surfaces": [],
       "finding_ids": [],
-      "audited_at": "2026-12-23T05:15:26Z"
+      "audited_at": "2026-12-26T01:48:55Z"
     },
     "src-tauri/src/guest_script.rs": {
-      "node_sig": "b6878bf00967d74e",
-      "status": "audited",
-      "entry_surfaces": [],
-      "finding_ids": [
-        "SEC-3"
-      ],
-      "audited_at": "2026-12-23T05:15:26Z"
-    },
-    "src-tauri/src/lib.rs": {
-      "node_sig": "4299d754da1c7dcc",
+      "node_sig": "6f6bd1b47f63c820",
       "status": "audited",
       "entry_surfaces": [],
       "finding_ids": [],
-      "audited_at": "2026-12-23T05:15:26Z"
+      "audited_at": "2026-12-26T01:48:55Z"
+    },
+    "src-tauri/src/lib.rs": {
+      "node_sig": "6acabcb7ee6e6032",
+      "status": "audited",
+      "entry_surfaces": [],
+      "finding_ids": [],
+      "audited_at": "2026-12-26T01:48:55Z"
     },
     "src-tauri/src/main.rs": {
       "node_sig": "68f245fa532961cb",
@@ -286,34 +263,32 @@
       "audited_at": "2026-12-23T05:15:26Z"
     },
     "src-tauri/src/security.rs": {
-      "node_sig": "d44b555101ab573d",
+      "node_sig": "7e8fd5ed1b449e98",
       "status": "audited",
       "entry_surfaces": [],
       "finding_ids": [],
-      "audited_at": "2026-12-23T05:15:26Z"
+      "audited_at": "2026-12-26T01:48:55Z"
     },
     "src-tauri/src/state.rs": {
-      "node_sig": "c56c21e2bac66702",
+      "node_sig": "944e839746686225",
       "status": "audited",
       "entry_surfaces": [],
       "finding_ids": [],
-      "audited_at": "2026-12-23T05:15:26Z"
+      "audited_at": "2026-12-26T02:23:54Z"
     },
     "src-tauri/src/tray.rs": {
-      "node_sig": "5351f0273ad50cc9",
+      "node_sig": "49b4e4d70c163d7d",
       "status": "audited",
       "entry_surfaces": [],
       "finding_ids": [],
-      "audited_at": "2026-12-23T05:15:26Z"
+      "audited_at": "2026-12-26T01:48:55Z"
     },
     "src-tauri/src/webviews.rs": {
-      "node_sig": "e0065df6a61b2006",
+      "node_sig": "e9396d7b06576e91",
       "status": "audited",
       "entry_surfaces": [],
-      "finding_ids": [
-        "SEC-4"
-      ],
-      "audited_at": "2026-12-23T05:15:26Z"
+      "finding_ids": [],
+      "audited_at": "2026-12-26T01:48:55Z"
     },
     "src/assets/doom/index.html": {
       "node_sig": "7d74574c78277bda",
@@ -339,11 +314,11 @@
       "audited_at": "2026-12-23T05:15:27Z"
     },
     "src/preload/tauri-bridge.js": {
-      "node_sig": "70628e036699586a",
+      "node_sig": "b22de0b7e799b901",
       "status": "audited",
       "entry_surfaces": [],
       "finding_ids": [],
-      "audited_at": "2026-12-23T05:15:27Z"
+      "audited_at": "2026-12-26T02:23:54Z"
     },
     "src/renderer/dino-game.js": {
       "node_sig": "85436881b6ea8285",
@@ -353,62 +328,35 @@
       "audited_at": "2026-12-23T05:15:27Z"
     },
     "src/renderer/index.html": {
-      "node_sig": "3cf079bcd2ac338a",
+      "node_sig": "2a5f01b39d9c89fd",
       "status": "audited",
       "entry_surfaces": [],
       "finding_ids": [],
-      "audited_at": "2026-12-23T05:15:27Z"
+      "audited_at": "2026-12-26T01:48:55Z"
     },
     "src/renderer/renderer.js": {
-      "node_sig": "da4252c1d020d6e4",
+      "node_sig": "2e4578e4199d9c41",
       "status": "audited",
       "entry_surfaces": [
         "AI_LLM_BOUNDARY",
         "FILE_OR_STORAGE_INGEST"
       ],
-      "finding_ids": [
-        "SEC-6",
-        "SEC-6",
-        "SEC-6",
-        "SEC-6",
-        "SEC-6",
-        "SEC-6",
-        "SEC-6",
-        "SEC-6",
-        "SEC-6",
-        "SEC-6",
-        "SEC-6",
-        "SEC-6",
-        "SEC-6",
-        "SEC-6",
-        "SEC-6",
-        "SEC-6",
-        "SEC-6",
-        "SEC-6",
-        "SEC-6",
-        "SEC-6",
-        "SEC-6",
-        "SEC-6",
-        "SEC-6",
-        "SEC-6",
-        "SEC-6",
-        "SEC-6"
-      ],
-      "audited_at": "2026-12-23T05:15:27Z"
+      "finding_ids": [],
+      "audited_at": "2026-12-26T02:23:54Z"
     },
     "src/windows/splash/splash.html": {
-      "node_sig": "29ab8ccf30c91e43",
+      "node_sig": "c55c704459e2b78f",
       "status": "audited",
       "entry_surfaces": [],
       "finding_ids": [],
-      "audited_at": "2026-12-23T05:15:27Z"
+      "audited_at": "2026-12-26T01:48:55Z"
     },
     "src/windows/splash/splash.js": {
-      "node_sig": "031c4cdd5d7b8765",
+      "node_sig": "e8ff13562449dce2",
       "status": "audited",
       "entry_surfaces": [],
       "finding_ids": [],
-      "audited_at": "2026-12-23T05:15:27Z"
+      "audited_at": "2026-12-26T01:48:55Z"
     },
     "styles/adapters/fouc-guard.js": {
       "node_sig": "abf57dafb7bfc6e2",
@@ -432,33 +380,29 @@
       "audited_at": "2026-12-23T05:15:27Z"
     },
     "tests/verify-app.js": {
-      "node_sig": "beafe9d5f1a6a769",
+      "node_sig": "6d71e241c8374b0c",
       "status": "audited",
       "entry_surfaces": [
         "FILE_OR_STORAGE_INGEST"
       ],
-      "finding_ids": [
-        "PERF-13",
-        "PERF-13",
-        "PERF-14",
-        "PERF-14",
-        "PERF-13",
-        "PERF-14",
-        "PERF-14",
-        "PERF-14",
-        "PERF-13",
-        "PERF-14",
-        "PERF-14",
-        "PERF-14",
-        "PERF-14",
-        "PERF-14",
-        "PERF-14",
-        "PERF-14",
-        "PERF-14",
-        "PERF-14",
-        "PERF-14"
+      "finding_ids": [],
+      "audited_at": "2026-12-26T01:48:55Z"
+    },
+    "src-tauri/linux/postinst.sh": {
+      "node_sig": "748f50754321aeb1",
+      "status": "audited",
+      "entry_surfaces": [],
+      "finding_ids": [],
+      "audited_at": "2026-12-26T01:48:55Z"
+    },
+    "src-tauri/src/updater.rs": {
+      "node_sig": "925552bedc16fc13",
+      "status": "audited",
+      "entry_surfaces": [
+        "FILE_OR_STORAGE_INGEST"
       ],
-      "audited_at": "2026-12-23T05:15:27Z"
+      "finding_ids": [],
+      "audited_at": "2026-12-26T02:23:54Z"
     }
   },
   "findings": {
@@ -1013,6 +957,22 @@
       "cached_files": 0,
       "new_candidates": 20,
       "audit_gate": "PENDING_VALIDATION"
+    },
+    {
+      "timestamp": "2026-12-26T01:48:55Z",
+      "event": "SCAN_FULL",
+      "scanned_files": 20,
+      "cached_files": 19,
+      "new_candidates": 0,
+      "audit_gate": "PASSED"
+    },
+    {
+      "timestamp": "2026-12-26T02:23:54Z",
+      "event": "SCAN_FULL",
+      "scanned_files": 6,
+      "cached_files": 33,
+      "new_candidates": 0,
+      "audit_gate": "PASSED"
     }
   ]
 }

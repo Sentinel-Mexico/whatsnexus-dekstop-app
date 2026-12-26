@@ -1,14 +1,14 @@
 {
   "active_cycle": {
-    "timestamp": "2026-12-23T06:25:00Z",
+    "timestamp": "2026-12-26T02:22:00Z",
     "branch": "dev",
-    "head_commit": "95f7838",
-    "base_version": "3.1.0",
-    "new_version": "3.1.1",
+    "head_commit": "950c2c2",
+    "base_version": "3.1.1",
+    "new_version": "3.1.2",
     "level": "patch",
     "prerelease": null,
     "milestone_graduated": false,
-    "reason": "Unify all button, input, badge, modal, and multi-theme CSS tokens (removing native 3D borders and hardcoded greens), sync Sentinel aliases with all 16+ palettes, and fix About WebView & OS release specs",
+    "reason": "Security hardening for OTA updater: SHA-256 checksum verification (SEC-UPD-1), non-predictable atomic AppImage staging (SEC-UPD-2), and canonicalized relaunch path check (SEC-UPD-3)",
     "updated_manifests": [
       "package.json",
       "package-lock.json",
@@ -106,6 +106,33 @@
       "prerelease": null,
       "milestone_graduated": false,
       "reason": "Unify all button, input, badge, modal, and multi-theme CSS tokens (removing native 3D borders and hardcoded greens), sync Sentinel aliases with all 16+ palettes, and fix About WebView & OS release specs",
+      "updated_manifests": [
+        "package.json",
+        "package-lock.json",
+        "src-tauri/Cargo.toml",
+        "src-tauri/Cargo.lock",
+        "src-tauri/tauri.conf.json",
+        "version.txt",
+        "public/version.txt",
+        "src/preload/tauri-bridge.js",
+        "src/renderer/renderer.js",
+        "README.md",
+        "README.es.md",
+        "README.fr.md",
+        "README.ru.md",
+        "README.zh.md"
+      ]
+    },
+    {
+      "timestamp": "2026-12-26T02:22:00Z",
+      "branch": "dev",
+      "head_commit": "950c2c2",
+      "base_version": "3.1.1",
+      "new_version": "3.1.2",
+      "level": "patch",
+      "prerelease": null,
+      "milestone_graduated": false,
+      "reason": "Security hardening for OTA updater: SHA-256 checksum verification (SEC-UPD-1), non-predictable atomic AppImage staging (SEC-UPD-2), and canonicalized relaunch path check (SEC-UPD-3)",
       "updated_manifests": [
         "package.json",
         "package-lock.json",

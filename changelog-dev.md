@@ -2,6 +2,18 @@
 
 This changelog records all granular updates, bug fixes, refactorings, and feature iterations developed on the `dev` branch. Each version bump in `package.json` is documented here as it happens.
 
+## [3.1.2] - 2026-12-26
+
+### Security & Hardening (PATCH — OTA Updater Audit Remediation)
+- **SHA-256 Integrity Verification (`SEC-UPD-1`, CWE-354):** Added `sha2 = "0.10"`, `extract_sha256_digest`, `parse_sha256_for_asset`, and streaming `verify_file_sha256` in `src-tauri/src/updater.rs`. The updater now captures GitHub Releases asset `digest` (`sha256:...`) or falls back to `SHA256SUMS` / `SHA256SUMS.txt` when present and verifies the downloaded file's SHA-256 checksum before finalization/installation.
+- **Non-Predictable Atomic AppImage Staging (`SEC-UPD-2`, CWE-377):** Replaced fixed `*.update.tmp` staging with `create_unique_staging_file` (`pid` + monotonic epoch nanos + `OpenOptions::create_new(true)` + `0755` mode) and atomic `fs::rename` after validating `APPIMAGE` with `fs::canonicalize` and `is_file()`.
+- **Canonical Relaunch Path Validation (`SEC-UPD-3`, CWE-78):** `spawn_delayed_relaunch` now canonicalizes the target path and verifies `is_file()` before invoking `/bin/sh -c 'sleep 1; exec "$1"'`.
+- **Cloudflare Edge & DNS Hardening (`usewhats.nexus`):** Enabled HSTS (`max-age=31536000; includeSubDomains; preload; nosniff`), added `X-Frame-Options: DENY`, `Permissions-Policy`, stripped `X-Powered-By`, published `v=spf1 -all` and `v=DMARC1; p=reject; sp=reject; adkim=s; aspf=s`, and enabled DNSSEC (pending DS record at registrar).
+
+### Recent Commits
+- release(v3.1.1): unify button, input, badge, and multi-theme styles and fix About WebView spec (fcb2c6b)
+- v.3.1.1 fix: unify all button, input, badge, and multi-theme tokens across UI and fix About WebView spec (950c2c2)
+
 ## [3.1.1] - 2026-12-23
 
 ### Visual Unification & Fixes (PATCH)

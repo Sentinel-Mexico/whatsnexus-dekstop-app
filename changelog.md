@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ---
 
+## [3.1.2] - 2026-12-26
+
+### Security
+- **OTA Update SHA-256 Verification (`SEC-UPD-1`):** Added streaming SHA-256 checksum verification (`sha2`) against GitHub Releases asset digests (or `SHA256SUMS` files) before installing any downloaded update package.
+- **Hardened AppImage Staging & Relaunch (`SEC-UPD-2`, `SEC-UPD-3`):** Used unique `create_new` temporary staging files with `0755` permissions for atomic AppImage replacement and enforced canonical regular-file validation before relaunching the updated binary.
+- **Edge & DNS Hardening (`usewhats.nexus`):** Enabled HSTS (`preload`, `nosniff`), `X-Frame-Options: DENY`, `Permissions-Policy`, removed `X-Powered-By`, added strict SPF/DMARC anti-spoofing TXT records, and activated DNSSEC on Cloudflare.
+
 ## [3.1.1] - 2026-12-23
 
 ### Fixed
